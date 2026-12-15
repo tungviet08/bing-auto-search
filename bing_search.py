@@ -5,8 +5,10 @@ from __future__ import annotations
 import argparse
 import random
 import sys
+import threading
 import time
 from pathlib import Path
+from typing import Callable
 
 from playwright.sync_api import BrowserContext, Page, TimeoutError as PlaywrightTimeoutError, sync_playwright
 
@@ -108,6 +110,11 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Bỏ qua kiểm tra cập nhật tự động từ GitHub.",
     )
+    parser.add_argument(
+        "--cli",
+        action="store_true",
+        help="Chạy giao diện dòng lệnh (CLI) thay vì mở giao diện UI.",
+    )
     return parser.parse_args()
 
 
@@ -183,10 +190,13 @@ def perform_search(page: Page, query: str) -> None:
         page.keyboard.type(ch, delay=random.randint(35, 95))
 
     time.sleep(random.uniform(0.2, 0.5))
-    page.keyboard.press("Enter")
+    try:
+        with page.expect_navigation(wait_until="domcontentloaded", timeout=15000):
+            page.keyboard.press("Enter")
+    except PlaywrightTimeoutError:
+        pass
 
     try:
-        page.wait_for_load_state("domcontentloaded", timeout=15000)
         page.locator("#b_results").first.wait_for(state="visible", timeout=10000)
     except PlaywrightTimeoutError:
         # Continue even if results container selector differs or loads slowly
@@ -284,6 +294,8 @@ def run_search_session(
     custom_keywords: list[str],
     used_queries: set[str],
     wait_for_login: bool = False,
+    stop_event: threading.Event | None = None,
+    on_step: Callable[[int, int, str], None] | None = None,
 ) -> None:
     """Run one Bing search session in either PC or Mobile mode."""
     mode_label = "Mobile (giả lập điện thoại)" if mobile else "PC"
@@ -308,6 +320,8 @@ def run_search_session(
             input("\nHãy đăng nhập tài khoản Microsoft trên cửa sổ trình duyệt vừa mở, rồi nhấn Enter ở đây để tiếp tục...")
 
         for idx in range(1, count + 1):
+            if stop_event is not None and stop_event.is_set():
+                break
             query = generate_random_query(custom_keywords=custom_keywords, used=used_queries)
             print(f"[{mode_label} {idx}/{count}] Đang tìm kiếm: {query}")
             try:
@@ -317,10 +331,16 @@ def run_search_session(
                 page.goto(BING_URL, wait_until="domcontentloaded", timeout=30000)
                 perform_search(page, query)
 
+            if on_step is not None:
+                on_step(idx, count, query)
+
             if idx < count:
                 delay = random.uniform(min_delay, max_delay)
                 print(f"  -> Nghỉ {delay:.1f}s trước lượt tiếp theo...")
-                time.sleep(delay)
+                if stop_event is not None:
+                    stop_event.wait(delay)
+                else:
+                    time.sleep(delay)
 
         if count > 0:
             print(f"\nHoàn thành {count}/{count} lượt tìm kiếm [{mode_label}] trên Bing!")
@@ -351,19 +371,29 @@ def run_tasks_session(playwright, *, browser_channel: str, headless: bool, profi
 
 
 def main() -> int:
-    if sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
+    if sys.stdout is not None and sys.stdout.encoding and sys.stdout.encoding.lower() != "utf-8":
         try:
             sys.stdout.reconfigure(encoding="utf-8")
         except Exception:
             pass
 
     args = parse_args()
+    profile_dir = None if args.fresh else args.profile_dir
+
+    has_cli_action = any([args.cli, args.full, args.tasks, args.mobile, args.device is not None, args.login, args.count is not None])
+    if not has_cli_action:
+        from ui_app import launch_ui
+
+        return launch_ui(
+            browser_channel=args.browser,
+            profile_dir=profile_dir,
+            keywords_file=args.keywords_file,
+        )
+
     print(f"=== Bing Auto Search v{APP_VERSION} ===")
 
     if not args.no_update and check_and_prompt_update():
         return 0
-
-    profile_dir = None if args.fresh else args.profile_dir
 
     if args.full:
         device_mode = "full"

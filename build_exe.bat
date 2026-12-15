@@ -1,7 +1,7 @@
 @echo off
 chcp 65001 >nul
 cd /d "%~dp0"
-".venv\Scripts\pyinstaller.exe" --noconfirm --onefile --name BingAutoSearch --collect-all playwright bing_search.py
+".venv\Scripts\pyinstaller.exe" --noconfirm --onefile --noconsole --name BingAutoSearch --collect-all playwright --add-data "ui;ui" bing_search.py
 if %ERRORLEVEL% NEQ 0 (
   echo Build that bai!
   pause

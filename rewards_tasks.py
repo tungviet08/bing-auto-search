@@ -5,6 +5,7 @@ from __future__ import annotations
 import random
 import re
 import subprocess
+import sys
 import time
 from pathlib import Path
 from typing import Any
@@ -31,11 +32,17 @@ def ensure_logged_in(page: Page) -> None:
     time.sleep(2.0)
 
     if is_login_page(page.url):
-        input(
-            "\nChưa đăng nhập Microsoft Rewards. "
-            "Hãy đăng nhập trên cửa sổ Edge vừa mở, đợi trang Rewards hiện ra rồi nhấn Enter ở đây..."
-        )
-        if is_login_page(page.url):
+        if sys.stdin is not None and hasattr(sys.stdin, "isatty") and sys.stdin.isatty():
+            input(
+                "\nChưa đăng nhập Microsoft Rewards. "
+                "Hãy đăng nhập trên cửa sổ Edge vừa mở, đợi trang Rewards hiện ra rồi nhấn Enter ở đây..."
+            )
+        else:
+            # GUI / pythonw mode: wait until user completes login in the browser window
+            while not page.is_closed() and is_login_page(page.url):
+                time.sleep(0.5)
+            time.sleep(2.0)
+        if not page.is_closed() and is_login_page(page.url):
             page.goto(REWARDS_URL, wait_until="domcontentloaded", timeout=30000)
             time.sleep(2.0)
 

@@ -1,4 +1,6 @@
+.agents/
 .venv/
+.ui_profile/
 browser_profile/
 build/
 dist/
