@@ -21,7 +21,10 @@ use tiny_http::{Header, Method, Response, Server, StatusCode};
 
 use cdp::{find_browser_exe, BrowserSession, CdpClient};
 use keywords::{generate_random_query, load_custom_keywords};
-use rewards::{extract_account_name, is_login_page, run_rewards_tasks, REWARDS_DASHBOARD_URL};
+use rewards::{
+    extract_account_name, extract_points_from_bing, extract_points_from_rewards, is_login_page,
+    run_rewards_tasks, REWARDS_DASHBOARD_URL,
+};
 use telemetry::{record_app_open_async, APP_VERSION};
 use updater::{download_and_apply_update, fetch_latest_update, UpdateInfo};
 
@@ -50,6 +53,7 @@ struct StateSnapshot {
     log_seq: u64,
     update: Option<UpdateDto>,
     account_name: String,
+    points: String,
 }
 
 struct SharedState {
@@ -60,6 +64,7 @@ struct SharedState {
     log_seq: u64,
     update: Option<UpdateInfo>,
     account_name: String,
+    points: String,
 }
 
 struct AppContext {
@@ -78,6 +83,9 @@ impl AppContext {
         let cached_name = fs::read_to_string(profile_dir.join("account_name.txt"))
             .map(|s| s.trim().to_string())
             .unwrap_or_default();
+        let cached_points = fs::read_to_string(profile_dir.join("points.txt"))
+            .map(|s| s.trim().to_string())
+            .unwrap_or_default();
 
         Arc::new(Self {
             app_dir,
@@ -91,6 +99,7 @@ impl AppContext {
                 log_seq: 0,
                 update: None,
                 account_name: cached_name,
+                points: cached_points,
             }),
             stop_flag: AtomicBool::new(false),
             should_exit: AtomicBool::new(false),
@@ -140,6 +149,22 @@ impl AppContext {
         let _ = fs::write(self.profile_dir.join("account_name.txt"), cleaned);
     }
 
+    fn set_points(&self, pts: &str) {
+        let cleaned = pts.trim();
+        if cleaned.is_empty() {
+            return;
+        }
+        {
+            let mut s = self.state.lock().unwrap();
+            if s.points == cleaned {
+                return;
+            }
+            s.points = cleaned.to_string();
+        }
+        let _ = fs::create_dir_all(&self.profile_dir);
+        let _ = fs::write(self.profile_dir.join("points.txt"), cleaned);
+    }
+
     fn snapshot(&self) -> StateSnapshot {
         let s = self.state.lock().unwrap();
         StateSnapshot {
@@ -154,6 +179,7 @@ impl AppContext {
                 name: u.name.clone(),
             }),
             account_name: s.account_name.clone(),
+            points: s.points.clone(),
         }
     }
 }
@@ -235,6 +261,10 @@ fn run_search_phase(
             break;
         }
 
+        if let Some(pts) = extract_points_from_bing(&mut client) {
+            ctx.set_points(&pts);
+        }
+
         *completed_steps += 1;
         let pct = (*completed_steps as f64 / total_steps.max(1) as f64) * 100.0;
         ctx.log(format!("[{label} {idx}/{count}] {query}"));
@@ -310,6 +340,9 @@ fn run_worker(ctx: Arc<AppContext>, mode: String, pc_count: usize, mobile_count:
             if !name.is_empty() {
                 ctx.set_account_name(&name);
             }
+            if let Some(pts) = extract_points_from_rewards(&mut client) {
+                ctx.set_points(&pts);
+            }
             ctx.log(format!("Đã xử lý xong {done_count} nhiệm vụ Rewards."));
         }
         Ok(())
@@ -346,6 +379,9 @@ fn run_login_worker(ctx: Arc<AppContext>) {
             } else {
                 ctx.log("Tài khoản Microsoft đã đăng nhập sẵn!");
             }
+            if let Some(pts) = extract_points_from_rewards(&mut client) {
+                ctx.set_points(&pts);
+            }
         } else {
             ctx.set_status(Some("Chờ bạn đăng nhập Microsoft...".to_string()), None, None);
             while session.is_alive() && !ctx.stop_flag.load(Ordering::Relaxed) {
@@ -358,6 +394,9 @@ fn run_login_worker(ctx: Arc<AppContext>) {
                         ctx.log(format!("Đăng nhập thành công: {name}"));
                     } else {
                         ctx.log("Đăng nhập thành công! Đã lưu phiên tài khoản.");
+                    }
+                    if let Some(pts) = extract_points_from_rewards(&mut client) {
+                        ctx.set_points(&pts);
                     }
                     break;
                 }
@@ -420,6 +459,9 @@ fn main() {
                         .with_header(Header::from_bytes("Content-Type", "text/html; charset=utf-8").unwrap());
                     let _ = req.respond(resp);
                 }
+                (&Method::Get, "/favicon.ico") => {
+                    let _ = req.respond(Response::empty(StatusCode(204)));
+                }
                 (&Method::Get, "/api/state") => {
                     let snap = serde_json::to_value(ctx_srv.snapshot()).unwrap_or(json!({}));
                     let _ = req.respond(json_response(snap, 200));
@@ -481,9 +523,21 @@ fn main() {
         }
     });
 
-    // Clean up legacy .ui_profile next to the exe if present
+    // Clean up any stale UI profile folders from previous runs
     let _ = fs::remove_dir_all(app_dir.join(".ui_profile"));
-    let ui_profile = std::env::temp_dir().join("bing_auto_search_ui_profile");
+    let _ = fs::remove_dir_all(std::env::temp_dir().join("bing_auto_search_ui_profile"));
+    if let Ok(entries) = fs::read_dir(std::env::temp_dir()) {
+        for entry in entries.flatten() {
+            let name = entry.file_name();
+            if name.to_string_lossy().starts_with("bing_ui_") {
+                let _ = fs::remove_dir_all(entry.path());
+            }
+        }
+    }
+
+    // Unique per-process UI profile prevents Edge from handing off to a stale background process
+    // and exiting child.wait() early before the window closes.
+    let ui_profile = std::env::temp_dir().join(format!("bing_ui_{}", std::process::id()));
     let _ = fs::create_dir_all(&ui_profile);
 
     if let Ok(mut child) = Command::new(&browser_exe)
@@ -493,6 +547,7 @@ fn main() {
         .arg("--window-size=510,660")
         .arg("--no-first-run")
         .arg("--disable-sync")
+        .arg("--disable-background-mode")
         .arg("--disable-features=Translate")
         .spawn()
     {

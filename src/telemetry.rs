@@ -3,7 +3,7 @@ use std::path::Path;
 use std::thread;
 use uuid::Uuid;
 
-pub const APP_VERSION: &str = "2.0.3";
+pub const APP_VERSION: &str = "2.0.4";
 const COUNTER_BASE_URL: &str = "https://abacus.jasoncameron.dev/hit/tungviet08-bing-auto-search";
 
 fn hit_counter(key: &str) {

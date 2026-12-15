@@ -32,20 +32,52 @@ pub fn is_login_page(url: &str) -> bool {
 }
 
 pub fn extract_account_name(client: &mut CdpClient) -> String {
-    let val = client.eval(
-        r#"(() => {
-            const btn = document.querySelector('button[aria-label*="View profile" i], button[aria-label*="points" i]');
-            return btn ? (btn.getAttribute('aria-label') || '') : '';
-        })()"#,
-    );
-    if let Ok(v) = val {
-        if let Some(aria) = v.as_str() {
-            if let Some((name, _)) = aria.split_once('.') {
-                return name.trim().to_string();
+    for _ in 0..12 {
+        let val = client.eval(
+            r#"(() => {
+                const btn = document.querySelector('button[aria-label*="View profile" i], button[aria-label*="points" i], button[aria-label*="điểm" i]');
+                return btn ? (btn.getAttribute('aria-label') || '') : '';
+            })()"#,
+        );
+        if let Ok(v) = val {
+            if let Some(aria) = v.as_str() {
+                if let Some((name, _)) = aria.split_once('.') {
+                    let cleaned = name.trim();
+                    if !cleaned.is_empty() {
+                        return cleaned.to_string();
+                    }
+                }
             }
         }
+        thread::sleep(Duration::from_millis(500));
     }
     String::new()
+}
+
+pub fn extract_points_from_rewards(client: &mut CdpClient) -> Option<String> {
+    let val = client.eval(
+        r#"(() => {
+            const btn = document.querySelector('button[aria-label*="View profile" i], button[aria-label*="points" i], button[aria-label*="điểm" i]');
+            if (!btn) return '';
+            const aria = btn.getAttribute('aria-label') || '';
+            const m = aria.match(/([\d,.]+)\s*(points|điểm)/i);
+            return m ? m[1] : '';
+        })()"#,
+    );
+    val.ok().and_then(|v| v.as_str().map(str::trim).filter(|s| !s.is_empty()).map(String::from))
+}
+
+pub fn extract_points_from_bing(client: &mut CdpClient) -> Option<String> {
+    let val = client.eval(
+        r#"(() => {
+            const el = document.querySelector('#id_rc, #rh_meter, .points_text');
+            if (!el) return '';
+            const txt = (el.innerText || el.textContent || '').trim();
+            const m = txt.match(/[\d,.]+/);
+            return m ? m[0] : '';
+        })()"#,
+    );
+    val.ok().and_then(|v| v.as_str().map(str::trim).filter(|s| !s.is_empty()).map(String::from))
 }
 
 pub fn ensure_logged_in(client: &mut CdpClient, stop: &AtomicBool, log: &dyn Fn(String)) -> bool {
