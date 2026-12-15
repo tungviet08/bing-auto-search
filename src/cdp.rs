@@ -240,6 +240,7 @@ impl CdpClient {
 
 pub struct BrowserSession {
     pub port: u16,
+    profile_dir: std::path::PathBuf,
     child: Child,
 }
 
@@ -252,6 +253,7 @@ impl BrowserSession {
         let mut cmd = Command::new(&exe);
         cmd.arg(format!("--remote-debugging-port={port}"))
             .arg(format!("--user-data-dir={}", profile_dir.display()))
+            .arg("--disk-cache-size=1048576")
             .arg("--no-first-run")
             .arg("--disable-sync")
             .arg("--disable-features=Translate");
@@ -264,7 +266,11 @@ impl BrowserSession {
         cmd.arg("about:blank");
 
         let child = cmd.spawn().map_err(|e| format!("Không mở được trình duyệt: {e}"))?;
-        Ok(Self { port, child })
+        Ok(Self {
+            port,
+            profile_dir: profile_dir.to_path_buf(),
+            child,
+        })
     }
 
     pub fn list_targets(&self) -> Vec<CdpTarget> {
@@ -304,9 +310,25 @@ impl BrowserSession {
     }
 }
 
+pub fn cleanup_browser_cache(profile_dir: &Path) {
+    let cache_dirs = [
+        profile_dir.join("Crashpad"),
+        profile_dir.join("ShaderCache"),
+        profile_dir.join("GrShaderCache"),
+        profile_dir.join("Default").join("Cache"),
+        profile_dir.join("Default").join("Code Cache"),
+        profile_dir.join("Default").join("GPUCache"),
+        profile_dir.join("Default").join("Service Worker").join("CacheStorage"),
+    ];
+    for dir in cache_dirs {
+        let _ = std::fs::remove_dir_all(dir);
+    }
+}
+
 impl Drop for BrowserSession {
     fn drop(&mut self) {
         let _ = self.child.kill();
         let _ = self.child.wait();
+        cleanup_browser_cache(&self.profile_dir);
     }
 }

@@ -481,12 +481,15 @@ fn main() {
         }
     });
 
-    let ui_profile = app_dir.join(".ui_profile");
+    // Clean up legacy .ui_profile next to the exe if present
+    let _ = fs::remove_dir_all(app_dir.join(".ui_profile"));
+    let ui_profile = std::env::temp_dir().join("bing_auto_search_ui_profile");
     let _ = fs::create_dir_all(&ui_profile);
 
     if let Ok(mut child) = Command::new(&browser_exe)
         .arg(format!("--app=http://127.0.0.1:{port}"))
         .arg(format!("--user-data-dir={}", ui_profile.display()))
+        .arg("--disk-cache-size=1048576")
         .arg("--window-size=510,660")
         .arg("--no-first-run")
         .arg("--disable-sync")
@@ -497,4 +500,5 @@ fn main() {
     }
 
     ctx.stop_flag.store(true, Ordering::Relaxed);
+    let _ = fs::remove_dir_all(&ui_profile);
 }
