@@ -1,0 +1,312 @@
+use rand::Rng;
+use serde::Deserialize;
+use std::collections::HashSet;
+use std::process::Command;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::thread;
+use std::time::Duration;
+
+use crate::cdp::{BrowserSession, CdpClient};
+
+pub const REWARDS_DASHBOARD_URL: &str = "https://rewards.bing.com/dashboard";
+pub const REWARDS_EARN_URL: &str = "https://rewards.bing.com/earn";
+
+#[derive(Deserialize)]
+struct TaskItem {
+    idx: usize,
+    title: String,
+    href: String,
+}
+
+#[derive(Deserialize)]
+struct QuestItem {
+    title: String,
+    href: String,
+    done: u32,
+    total: u32,
+}
+
+pub fn is_login_page(url: &str) -> bool {
+    let lower = url.to_lowercase();
+    lower.contains("login.live.com") || lower.contains("login.microsoftonline.com")
+}
+
+pub fn extract_account_name(client: &mut CdpClient) -> String {
+    let val = client.eval(
+        r#"(() => {
+            const btn = document.querySelector('button[aria-label*="View profile" i], button[aria-label*="points" i]');
+            return btn ? (btn.getAttribute('aria-label') || '') : '';
+        })()"#,
+    );
+    if let Ok(v) = val {
+        if let Some(aria) = v.as_str() {
+            if let Some((name, _)) = aria.split_once('.') {
+                return name.trim().to_string();
+            }
+        }
+    }
+    String::new()
+}
+
+pub fn ensure_logged_in(client: &mut CdpClient, stop: &AtomicBool, log: &dyn Fn(String)) -> bool {
+    let _ = client.navigate(REWARDS_DASHBOARD_URL);
+    thread::sleep(Duration::from_secs(2));
+    if !is_login_page(&client.current_url()) {
+        return true;
+    }
+    log("Chưa đăng nhập Microsoft Rewards. Hãy đăng nhập trên cửa sổ Edge vừa mở...".to_string());
+    while !stop.load(Ordering::Relaxed) && is_login_page(&client.current_url()) {
+        thread::sleep(Duration::from_millis(500));
+    }
+    if stop.load(Ordering::Relaxed) {
+        return false;
+    }
+    thread::sleep(Duration::from_secs(2));
+    true
+}
+
+fn collect_incomplete_tasks(client: &mut CdpClient) -> Vec<TaskItem> {
+    let val = client.eval(
+        r#"(() => {
+            const results = [];
+            const seen = new Set();
+            for (const link of document.querySelectorAll('a[href]')) {
+                const href = link.getAttribute('href') || '';
+                const text = (link.innerText || '').trim().replace(/\s+/g, ' ');
+                if (!text || !href) continue;
+                if (href.includes('/redeem') || href.includes('apps/wallpaper') || href.includes('autodownload=')) continue;
+                if (/\b(Completed|Đã hoàn thành)\b/i.test(text)) continue;
+                const hasPoints = /\+\d+\b/.test(text);
+                const hasAddIcon = Boolean(link.querySelector('.mee-icon-AddMedium'));
+                if (!hasPoints && !hasAddIcon) continue;
+                const key = href.split('?')[0] + '|' + text;
+                if (seen.has(key)) continue;
+                seen.add(key);
+                const idx = results.length;
+                link.setAttribute('data-auto-task-idx', String(idx));
+                results.push({ idx, title: text, href });
+            }
+            return results;
+        })()"#,
+    );
+    val.ok()
+        .and_then(|v| serde_json::from_value::<Vec<TaskItem>>(v).ok())
+        .unwrap_or_default()
+}
+
+fn handle_opened_tab(tab: &mut CdpClient) {
+    tab.wait_ready(Duration::from_secs(15));
+    thread::sleep(Duration::from_secs(2));
+
+    // Poll
+    for sel in ["#btoption0", "#btoption1", ".bt_poll .b_cards", "input[id^='btoption']"] {
+        if tab.click_selector(sel).unwrap_or(false) {
+            thread::sleep(Duration::from_secs(3));
+            return;
+        }
+    }
+
+    // Quiz
+    let mut has_quiz = tab
+        .click_selector("#rqStartQuiz, input[value='Start playing']")
+        .unwrap_or(false);
+    if has_quiz {
+        thread::sleep(Duration::from_secs(2));
+    } else {
+        for sel in ["#rqAnswerOption0", "div[id^='rqAnswerOption']", ".wk_OptionClickClass", ".btOptionCard"] {
+            if tab
+                .eval(&format!("Boolean(document.querySelector({:?}))", sel))
+                .ok()
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false)
+            {
+                has_quiz = true;
+                break;
+            }
+        }
+    }
+
+    if has_quiz {
+        let mut rng = rand::thread_rng();
+        for _ in 0..16 {
+            let done = tab
+                .eval("Boolean(document.querySelector('#quizCompleteContainer, .rqComplete'))")
+                .ok()
+                .and_then(|v| v.as_bool())
+                .unwrap_or(false);
+            if done {
+                break;
+            }
+            let clicked = tab
+                .click_selector(&format!("div[id='rqAnswerOption{}']", rng.gen_range(0..4)))
+                .unwrap_or(false)
+                || tab.click_selector(".wk_OptionClickClass").unwrap_or(false)
+                || tab.click_selector(".btOptionCard").unwrap_or(false);
+            if !clicked {
+                break;
+            }
+            thread::sleep(Duration::from_millis(rng.gen_range(1800..3000)));
+        }
+        return;
+    }
+
+    // Simple explore / visit
+    tab.scroll_wheel(350.0);
+    thread::sleep(Duration::from_secs(4));
+}
+
+fn run_tasks_on_current_page(
+    session: &BrowserSession,
+    main_id: &str,
+    client: &mut CdpClient,
+    section_name: &str,
+    stop: &AtomicBool,
+    log: &dyn Fn(String),
+) -> usize {
+    thread::sleep(Duration::from_secs(3));
+    let tasks = collect_incomplete_tasks(client);
+    if tasks.is_empty() {
+        log(format!("[{section_name}] Không còn nhiệm vụ chưa làm."));
+        return 0;
+    }
+
+    log(format!("[{section_name}] Tìm thấy {} nhiệm vụ chưa làm.", tasks.len()));
+    let mut completed = 0;
+
+    for item in tasks {
+        if stop.load(Ordering::Relaxed) {
+            break;
+        }
+        log(format!("-> Đang làm: {}", item.title));
+        let before_ids: HashSet<String> = session.list_targets().into_iter().map(|t| t.id).collect();
+        let selector = format!("a[data-auto-task-idx='{}']", item.idx);
+        let _ = client.click_selector(&selector);
+
+        // Wait briefly for a new tab
+        let mut new_tab: Option<(String, String)> = None;
+        for _ in 0..14 {
+            for t in session.list_targets() {
+                if t.kind == "page" && t.id != main_id && !before_ids.contains(&t.id) {
+                    if let Some(ws) = t.ws_url {
+                        new_tab = Some((t.id, ws));
+                        break;
+                    }
+                }
+            }
+            if new_tab.is_some() {
+                break;
+            }
+            thread::sleep(Duration::from_millis(400));
+        }
+
+        if let Some((tab_id, ws_url)) = new_tab {
+            if let Ok(mut tab_client) = CdpClient::connect_ws(&ws_url) {
+                handle_opened_tab(&mut tab_client);
+            }
+            session.close_target(&tab_id);
+            completed += 1;
+            log(format!("   [OK] Xong: {}", item.title));
+        } else {
+            // Same-tab navigation fallback
+            thread::sleep(Duration::from_secs(3));
+            if !client.current_url().contains("rewards.bing.com") {
+                handle_opened_tab(client);
+                let _ = client.navigate(&item.href);
+                let _ = client.navigate(REWARDS_DASHBOARD_URL);
+            }
+            completed += 1;
+            log(format!("   [OK] Xong: {}", item.title));
+        }
+        thread::sleep(Duration::from_secs(2));
+    }
+
+    completed
+}
+
+fn collect_incomplete_quests(client: &mut CdpClient) -> Vec<QuestItem> {
+    let val = client.eval(
+        r#"(() => {
+            const results = [];
+            const seen = new Set();
+            for (const link of document.querySelectorAll('a[href*="/earn/quest/"]')) {
+                const href = link.getAttribute('href') || '';
+                const text = (link.innerText || '').trim().replace(/\s+/g, ' ');
+                const m = text.match(/(\d+)\s*\/\s*(\d+)\s*tasks/i);
+                if (!m) continue;
+                const done = parseInt(m[1], 10);
+                const total = parseInt(m[2], 10);
+                if (done >= total || seen.has(href)) continue;
+                seen.add(href);
+                results.push({ title: text, href, done, total });
+            }
+            return results;
+        })()"#,
+    );
+    val.ok()
+        .and_then(|v| serde_json::from_value::<Vec<QuestItem>>(v).ok())
+        .unwrap_or_default()
+}
+
+fn launch_rewards_windows_app() -> bool {
+    Command::new("explorer.exe")
+        .arg(r"shell:AppsFolder\Microsoft.24183918CCDA_8wekyb3d8bbwe!MicrosoftRewards")
+        .spawn()
+        .is_ok()
+}
+
+pub fn run_rewards_tasks(
+    session: &BrowserSession,
+    main_id: &str,
+    client: &mut CdpClient,
+    stop: &AtomicBool,
+    log: &dyn Fn(String),
+) -> (usize, String) {
+    if !ensure_logged_in(client, stop, log) {
+        return (0, String::new());
+    }
+    let account_name = extract_account_name(client);
+    let mut total_done = 0;
+
+    total_done += run_tasks_on_current_page(session, main_id, client, "Daily Set", stop, log);
+    if stop.load(Ordering::Relaxed) {
+        return (total_done, account_name);
+    }
+
+    let _ = client.navigate(REWARDS_EARN_URL);
+    total_done += run_tasks_on_current_page(session, main_id, client, "Earn", stop, log);
+    if stop.load(Ordering::Relaxed) {
+        return (total_done, account_name);
+    }
+
+    let quests = collect_incomplete_quests(client);
+    for q in quests {
+        if stop.load(Ordering::Relaxed) {
+            break;
+        }
+        let url = if q.href.starts_with("http") {
+            q.href.clone()
+        } else {
+            format!("https://rewards.bing.com{}", q.href)
+        };
+        let _ = client.navigate(&url);
+        let done_here = run_tasks_on_current_page(
+            session,
+            main_id,
+            client,
+            &format!("Quest {}/{}", q.done, q.total),
+            stop,
+            log,
+        );
+        if done_here == 0 && q.title.to_lowercase().contains("rewards app") {
+            if launch_rewards_windows_app() {
+                log(format!(
+                    "[App] Đã mở app Microsoft Rewards cho Quest ({}/{} tasks).",
+                    q.done, q.total
+                ));
+            }
+        }
+        total_done += done_here;
+    }
+
+    (total_done, account_name)
+}

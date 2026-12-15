@@ -1,0 +1,499 @@
+#![windows_subsystem = "windows"]
+
+mod cdp;
+mod keywords;
+mod rewards;
+mod telemetry;
+mod updater;
+
+use rand::Rng;
+use serde::{Deserialize, Serialize};
+use serde_json::json;
+use std::collections::HashSet;
+use std::fs;
+use std::path::{Path, PathBuf};
+use std::process::Command;
+use std::sync::atomic::{AtomicBool, Ordering};
+use std::sync::{Arc, Mutex};
+use std::thread;
+use std::time::{Duration, Instant};
+use tiny_http::{Header, Method, Response, Server, StatusCode};
+
+use cdp::{find_browser_exe, BrowserSession, CdpClient};
+use keywords::{generate_random_query, load_custom_keywords};
+use rewards::{extract_account_name, is_login_page, run_rewards_tasks, REWARDS_DASHBOARD_URL};
+use telemetry::{record_app_open_async, APP_VERSION};
+use updater::{download_and_apply_update, fetch_latest_update, UpdateInfo};
+
+const UI_HTML: &str = include_str!("../ui/index.html");
+const BING_URL: &str = "https://www.bing.com";
+
+#[derive(Clone, Serialize)]
+struct LogEntry {
+    id: u64,
+    text: String,
+}
+
+#[derive(Clone, Serialize)]
+struct UpdateDto {
+    tag: String,
+    name: String,
+}
+
+#[derive(Serialize)]
+struct StateSnapshot {
+    version: &'static str,
+    running: bool,
+    phase: String,
+    progress: f64,
+    logs: Vec<LogEntry>,
+    log_seq: u64,
+    update: Option<UpdateDto>,
+    account_name: String,
+}
+
+struct SharedState {
+    running: bool,
+    phase: String,
+    progress: f64,
+    logs: Vec<LogEntry>,
+    log_seq: u64,
+    update: Option<UpdateInfo>,
+    account_name: String,
+}
+
+struct AppContext {
+    app_dir: PathBuf,
+    profile_dir: PathBuf,
+    keywords_file: PathBuf,
+    state: Mutex<SharedState>,
+    stop_flag: AtomicBool,
+    should_exit: AtomicBool,
+}
+
+impl AppContext {
+    fn new(app_dir: PathBuf) -> Arc<Self> {
+        let profile_dir = app_dir.join("browser_profile");
+        let keywords_file = app_dir.join("keywords.txt");
+        let cached_name = fs::read_to_string(profile_dir.join("account_name.txt"))
+            .map(|s| s.trim().to_string())
+            .unwrap_or_default();
+
+        Arc::new(Self {
+            app_dir,
+            profile_dir,
+            keywords_file,
+            state: Mutex::new(SharedState {
+                running: false,
+                phase: "Sẵn sàng".to_string(),
+                progress: 0.0,
+                logs: Vec::new(),
+                log_seq: 0,
+                update: None,
+                account_name: cached_name,
+            }),
+            stop_flag: AtomicBool::new(false),
+            should_exit: AtomicBool::new(false),
+        })
+    }
+
+    fn log(&self, msg: impl Into<String>) {
+        let mut s = self.state.lock().unwrap();
+        s.log_seq += 1;
+        let id = s.log_seq;
+        s.logs.push(LogEntry { id, text: msg.into() });
+        if s.logs.len() > 80 {
+            let drain = s.logs.len() - 80;
+            s.logs.drain(..drain);
+        }
+    }
+
+    fn clear_logs(&self) {
+        let mut s = self.state.lock().unwrap();
+        s.log_seq += 1;
+        s.logs.clear();
+    }
+
+    fn set_status(&self, phase: Option<String>, progress: Option<f64>, running: Option<bool>) {
+        let mut s = self.state.lock().unwrap();
+        if let Some(p) = phase {
+            s.phase = p;
+        }
+        if let Some(pct) = progress {
+            s.progress = pct.clamp(0.0, 100.0);
+        }
+        if let Some(r) = running {
+            s.running = r;
+        }
+    }
+
+    fn set_account_name(&self, name: &str) {
+        let cleaned = name.trim();
+        if cleaned.is_empty() {
+            return;
+        }
+        {
+            let mut s = self.state.lock().unwrap();
+            s.account_name = cleaned.to_string();
+        }
+        let _ = fs::create_dir_all(&self.profile_dir);
+        let _ = fs::write(self.profile_dir.join("account_name.txt"), cleaned);
+    }
+
+    fn snapshot(&self) -> StateSnapshot {
+        let s = self.state.lock().unwrap();
+        StateSnapshot {
+            version: APP_VERSION,
+            running: s.running,
+            phase: s.phase.clone(),
+            progress: s.progress,
+            logs: s.logs.clone(),
+            log_seq: s.log_seq,
+            update: s.update.as_ref().map(|u| UpdateDto {
+                tag: u.tag.clone(),
+                name: u.name.clone(),
+            }),
+            account_name: s.account_name.clone(),
+        }
+    }
+}
+
+#[derive(Deserialize)]
+struct StartPayload {
+    mode: Option<String>,
+    pc_count: Option<usize>,
+    mobile_count: Option<usize>,
+}
+
+fn perform_bing_search(client: &mut CdpClient, query: &str, stop: &AtomicBool) -> Result<(), String> {
+    let _ = client.eval("window.scrollTo(0, 0)");
+    let clicked = client.click_selector("#sb_form_q, textarea[name='q'], input[name='q']")?;
+    if !clicked {
+        return Err("Không tìm thấy ô tìm kiếm Bing.".to_string());
+    }
+    thread::sleep(Duration::from_millis(120));
+    client.clear_and_type(query, stop)?;
+    if stop.load(Ordering::Relaxed) {
+        return Ok(());
+    }
+
+    let before_url = client.current_url();
+    thread::sleep(Duration::from_millis(250));
+    client.press_enter()?;
+
+    let deadline = Instant::now() + Duration::from_secs(12);
+    while Instant::now() < deadline {
+        if stop.load(Ordering::Relaxed) {
+            return Ok(());
+        }
+        if client.current_url() != before_url {
+            break;
+        }
+        thread::sleep(Duration::from_millis(200));
+    }
+    client.wait_ready(Duration::from_secs(10));
+    thread::sleep(Duration::from_millis(1000));
+    client.scroll_wheel(rand::thread_rng().gen_range(240.0..560.0));
+    Ok(())
+}
+
+fn run_search_phase(
+    ctx: &Arc<AppContext>,
+    mobile: bool,
+    count: usize,
+    custom_keywords: &[String],
+    used_queries: &mut HashSet<String>,
+    completed_steps: &mut usize,
+    total_steps: usize,
+) -> Result<(), String> {
+    let label = if mobile { "Mobile" } else { "PC" };
+    ctx.set_status(Some(format!("Đang search {label} (0/{count})...")), None, None);
+    ctx.log(format!("Bắt đầu Search {label} ({count} lượt)"));
+
+    let session = BrowserSession::launch(&ctx.profile_dir, mobile)?;
+    let (_id, mut client) = session.connect_first_page()?;
+    if mobile {
+        client.apply_mobile_emulation()?;
+    }
+    client.navigate(BING_URL)?;
+    thread::sleep(Duration::from_millis(1500));
+    let _ = client.click_selector("#bnp_btn_accept");
+
+    let mut rng = rand::thread_rng();
+    for idx in 1..=count {
+        if ctx.stop_flag.load(Ordering::Relaxed) {
+            break;
+        }
+        let query = generate_random_query(custom_keywords, used_queries);
+        if let Err(err) = perform_bing_search(&mut client, &query, &ctx.stop_flag) {
+            ctx.log(format!("Lỗi ở lượt {idx} ({err}), tải lại Bing..."));
+            let _ = client.navigate(BING_URL);
+            let _ = perform_bing_search(&mut client, &query, &ctx.stop_flag);
+        }
+
+        if ctx.stop_flag.load(Ordering::Relaxed) {
+            break;
+        }
+
+        *completed_steps += 1;
+        let pct = (*completed_steps as f64 / total_steps.max(1) as f64) * 100.0;
+        ctx.log(format!("[{label} {idx}/{count}] {query}"));
+        ctx.set_status(Some(format!("Search {label} ({idx}/{count})")), Some(pct), None);
+
+        if idx < count {
+            let wait_ms = rng.gen_range(4000..8000);
+            let start = Instant::now();
+            while start.elapsed() < Duration::from_millis(wait_ms) {
+                if ctx.stop_flag.load(Ordering::Relaxed) {
+                    break;
+                }
+                thread::sleep(Duration::from_millis(200));
+            }
+        }
+    }
+    Ok(())
+}
+
+fn run_worker(ctx: Arc<AppContext>, mode: String, pc_count: usize, mobile_count: usize) {
+    ctx.stop_flag.store(false, Ordering::Relaxed);
+    let custom_keywords = load_custom_keywords(&ctx.keywords_file);
+    let mut used_queries = HashSet::new();
+
+    let mut total_steps = 0usize;
+    if mode == "search" || mode == "full" {
+        total_steps += pc_count + mobile_count;
+    }
+    if mode == "full" {
+        total_steps += 1;
+    }
+
+    if total_steps == 0 {
+        ctx.set_status(Some("Sẵn sàng".to_string()), Some(0.0), Some(false));
+        ctx.log("Vui lòng nhập ít nhất 1 lượt Search PC hoặc Mobile.");
+        return;
+    }
+
+    let mut completed_steps = 0usize;
+    let res: Result<(), String> = (|| {
+        if (mode == "search" || mode == "full") && pc_count > 0 && !ctx.stop_flag.load(Ordering::Relaxed) {
+            run_search_phase(
+                &ctx,
+                false,
+                pc_count,
+                &custom_keywords,
+                &mut used_queries,
+                &mut completed_steps,
+                total_steps,
+            )?;
+        }
+
+        if (mode == "search" || mode == "full") && mobile_count > 0 && !ctx.stop_flag.load(Ordering::Relaxed) {
+            run_search_phase(
+                &ctx,
+                true,
+                mobile_count,
+                &custom_keywords,
+                &mut used_queries,
+                &mut completed_steps,
+                total_steps,
+            )?;
+        }
+
+        if mode == "full" && !ctx.stop_flag.load(Ordering::Relaxed) {
+            ctx.set_status(Some("Đang kiểm tra nhiệm vụ Rewards...".to_string()), None, None);
+            ctx.log("Mở Microsoft Rewards để kiểm tra Daily Set / Earn / Quests...");
+            let session = BrowserSession::launch(&ctx.profile_dir, false)?;
+            let (main_id, mut client) = session.connect_first_page()?;
+            let (done_count, name) = run_rewards_tasks(&session, &main_id, &mut client, &ctx.stop_flag, &|m| {
+                ctx.log(m);
+            });
+            if !name.is_empty() {
+                ctx.set_account_name(&name);
+            }
+            ctx.log(format!("Đã xử lý xong {done_count} nhiệm vụ Rewards."));
+        }
+        Ok(())
+    })();
+
+    if let Err(err) = res {
+        ctx.set_status(Some("Có lỗi xảy ra".to_string()), None, Some(false));
+        ctx.log(format!("Lỗi: {err}"));
+    } else if ctx.stop_flag.load(Ordering::Relaxed) {
+        ctx.set_status(Some("Đã dừng".to_string()), None, Some(false));
+        ctx.log("Đã dừng bởi người dùng.");
+    } else {
+        ctx.set_status(Some("Hoàn thành!".to_string()), Some(100.0), Some(false));
+        ctx.log("Hoàn thành tất cả tác vụ!");
+    }
+}
+
+fn run_login_worker(ctx: Arc<AppContext>) {
+    ctx.stop_flag.store(false, Ordering::Relaxed);
+    ctx.set_status(Some("Đang mở trình duyệt đăng nhập...".to_string()), Some(0.0), Some(true));
+    ctx.log("Mở Edge để kiểm tra / đăng nhập tài khoản Microsoft...");
+
+    let res: Result<(), String> = (|| {
+        let mut session = BrowserSession::launch(&ctx.profile_dir, false)?;
+        let (_id, mut client) = session.connect_first_page()?;
+        client.navigate(REWARDS_DASHBOARD_URL)?;
+        thread::sleep(Duration::from_secs(2));
+
+        if !is_login_page(&client.current_url()) {
+            let name = extract_account_name(&mut client);
+            if !name.is_empty() {
+                ctx.set_account_name(&name);
+                ctx.log(format!("Đã đăng nhập sẵn: {name}"));
+            } else {
+                ctx.log("Tài khoản Microsoft đã đăng nhập sẵn!");
+            }
+        } else {
+            ctx.set_status(Some("Chờ bạn đăng nhập Microsoft...".to_string()), None, None);
+            while session.is_alive() && !ctx.stop_flag.load(Ordering::Relaxed) {
+                let url = client.current_url();
+                if !is_login_page(&url) && url.to_lowercase().contains("rewards.bing.com") {
+                    thread::sleep(Duration::from_secs(2));
+                    let name = extract_account_name(&mut client);
+                    if !name.is_empty() {
+                        ctx.set_account_name(&name);
+                        ctx.log(format!("Đăng nhập thành công: {name}"));
+                    } else {
+                        ctx.log("Đăng nhập thành công! Đã lưu phiên tài khoản.");
+                    }
+                    break;
+                }
+                thread::sleep(Duration::from_millis(500));
+            }
+        }
+        Ok(())
+    })();
+
+    if let Err(err) = res {
+        ctx.set_status(Some("Lỗi đăng nhập".to_string()), None, Some(false));
+        ctx.log(format!("Lỗi: {err}"));
+    } else {
+        ctx.set_status(Some("Đã lưu tài khoản".to_string()), Some(100.0), Some(false));
+    }
+}
+
+fn resolve_app_dir() -> PathBuf {
+    std::env::current_exe()
+        .ok()
+        .and_then(|p| p.parent().map(Path::to_path_buf))
+        .unwrap_or_else(|| PathBuf::from("."))
+}
+
+fn json_response(val: serde_json::Value, status: u16) -> Response<std::io::Cursor<Vec<u8>>> {
+    let bytes = val.to_string().into_bytes();
+    Response::from_data(bytes)
+        .with_status_code(StatusCode(status))
+        .with_header(Header::from_bytes("Content-Type", "application/json; charset=utf-8").unwrap())
+}
+
+fn main() {
+    let Some(browser_exe) = find_browser_exe() else {
+        return;
+    };
+
+    let app_dir = resolve_app_dir();
+    let ctx = AppContext::new(app_dir.clone());
+    record_app_open_async(&ctx.profile_dir);
+
+    {
+        let ctx_upd = Arc::clone(&ctx);
+        thread::spawn(move || {
+            if let Some(info) = fetch_latest_update() {
+                ctx_upd.state.lock().unwrap().update = Some(info);
+            }
+        });
+    }
+
+    let server = Server::http("127.0.0.1:0").expect("Failed to bind local UI port");
+    let port = server.server_addr().to_ip().map(|a| a.port()).unwrap_or(0);
+
+    let ctx_srv = Arc::clone(&ctx);
+    thread::spawn(move || {
+        for mut req in server.incoming_requests() {
+            let url = req.url().to_string();
+            match (req.method(), url.as_str()) {
+                (&Method::Get, "/") => {
+                    let resp = Response::from_data(UI_HTML.as_bytes().to_vec())
+                        .with_header(Header::from_bytes("Content-Type", "text/html; charset=utf-8").unwrap());
+                    let _ = req.respond(resp);
+                }
+                (&Method::Get, "/api/state") => {
+                    let snap = serde_json::to_value(ctx_srv.snapshot()).unwrap_or(json!({}));
+                    let _ = req.respond(json_response(snap, 200));
+                }
+                (&Method::Post, "/api/start") => {
+                    let mut body = String::new();
+                    let _ = req.as_reader().read_to_string(&mut body);
+                    let already = ctx_srv.state.lock().unwrap().running;
+                    if already {
+                        let _ = req.respond(json_response(json!({"ok": false}), 200));
+                        continue;
+                    }
+                    let payload: StartPayload = serde_json::from_str(&body).unwrap_or(StartPayload {
+                        mode: Some("search".to_string()),
+                        pc_count: Some(33),
+                        mobile_count: Some(23),
+                    });
+                    let mode = payload.mode.unwrap_or_else(|| "search".to_string());
+                    let pc = payload.pc_count.unwrap_or(33);
+                    let mob = payload.mobile_count.unwrap_or(23);
+                    ctx_srv.set_status(Some("Đang khởi động...".to_string()), Some(0.0), Some(true));
+                    ctx_srv.clear_logs();
+
+                    let ctx_w = Arc::clone(&ctx_srv);
+                    thread::spawn(move || run_worker(ctx_w, mode, pc, mob));
+                    let _ = req.respond(json_response(json!({"ok": true}), 200));
+                }
+                (&Method::Post, "/api/stop") => {
+                    ctx_srv.stop_flag.store(true, Ordering::Relaxed);
+                    ctx_srv.set_status(Some("Đang dừng...".to_string()), None, None);
+                    let _ = req.respond(json_response(json!({"ok": true}), 200));
+                }
+                (&Method::Post, "/api/login") => {
+                    let already = ctx_srv.state.lock().unwrap().running;
+                    if already {
+                        let _ = req.respond(json_response(json!({"ok": false}), 200));
+                        continue;
+                    }
+                    let ctx_w = Arc::clone(&ctx_srv);
+                    thread::spawn(move || run_login_worker(ctx_w));
+                    let _ = req.respond(json_response(json!({"ok": true}), 200));
+                }
+                (&Method::Post, "/api/update") => {
+                    let info = ctx_srv.state.lock().unwrap().update.clone();
+                    if let (Some(u), Ok(exe)) = (info, std::env::current_exe()) {
+                        if download_and_apply_update(&u, &exe).is_ok() {
+                            let _ = req.respond(json_response(json!({"ok": true}), 200));
+                            ctx_srv.should_exit.store(true, Ordering::Relaxed);
+                            std::process::exit(0);
+                        }
+                    }
+                    let _ = req.respond(json_response(json!({"ok": false}), 200));
+                }
+                _ => {
+                    let _ = req.respond(Response::empty(StatusCode(404)));
+                }
+            }
+        }
+    });
+
+    let ui_profile = app_dir.join(".ui_profile");
+    let _ = fs::create_dir_all(&ui_profile);
+
+    if let Ok(mut child) = Command::new(&browser_exe)
+        .arg(format!("--app=http://127.0.0.1:{port}"))
+        .arg(format!("--user-data-dir={}", ui_profile.display()))
+        .arg("--window-size=510,660")
+        .arg("--no-first-run")
+        .arg("--disable-sync")
+        .arg("--disable-features=Translate")
+        .spawn()
+    {
+        let _ = child.wait();
+    }
+
+    ctx.stop_flag.store(true, Ordering::Relaxed);
+}
