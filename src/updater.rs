@@ -84,7 +84,7 @@ pub fn download_and_apply_update(info: &UpdateInfo, current_exe: &Path) -> Resul
 
     let bat_path = std::env::temp_dir().join("bing_auto_search_update.bat");
     let script = format!(
-        "@echo off\r\ntimeout /t 2 /nobreak >nul\r\nmove /y \"{}\" \"{}\" >nul\r\nstart \"\" \"{}\"\r\ndel \"%~f0\"\r\n",
+        "@echo off\r\nchcp 65001 >nul\r\nfor /L %%i in (1,1,10) do (\r\n  timeout /t 1 /nobreak >nul\r\n  move /y \"{}\" \"{}\" >nul 2>nul && goto launched\r\n)\r\n:launched\r\nstart \"\" \"{}\"\r\ndel \"%~f0\"\r\n",
         new_exe.display(),
         current_exe.display(),
         current_exe.display()

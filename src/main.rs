@@ -468,6 +468,7 @@ fn main() {
                         if download_and_apply_update(&u, &exe).is_ok() {
                             let _ = req.respond(json_response(json!({"ok": true}), 200));
                             ctx_srv.should_exit.store(true, Ordering::Relaxed);
+                            thread::sleep(Duration::from_millis(300));
                             std::process::exit(0);
                         }
                     }

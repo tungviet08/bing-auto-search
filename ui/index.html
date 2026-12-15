@@ -874,7 +874,18 @@
     updateBtn.addEventListener('click', async () => {
       updateBtn.textContent = 'Đang tải...';
       updateBtn.disabled = true;
-      await fetch('/api/update', { method: 'POST' });
+      try {
+        const res = await fetch('/api/update', { method: 'POST' });
+        const data = await res.json();
+        if (data.ok) {
+          window.close();
+        } else {
+          updateBtn.textContent = 'Thử lại';
+          updateBtn.disabled = false;
+        }
+      } catch (e) {
+        window.close();
+      }
     });
 
     async function pollState() {
