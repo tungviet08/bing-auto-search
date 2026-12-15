@@ -315,10 +315,14 @@ pub fn cleanup_browser_cache(profile_dir: &Path) {
         profile_dir.join("Crashpad"),
         profile_dir.join("ShaderCache"),
         profile_dir.join("GrShaderCache"),
+        profile_dir.join("BrowserMetrics"),
+        profile_dir.join("Snapshots"),
         profile_dir.join("Default").join("Cache"),
         profile_dir.join("Default").join("Code Cache"),
         profile_dir.join("Default").join("GPUCache"),
-        profile_dir.join("Default").join("Service Worker").join("CacheStorage"),
+        profile_dir.join("Default").join("DawnWebGPUCache"),
+        profile_dir.join("Default").join("EdgeCoupons"),
+        profile_dir.join("Default").join("Service Worker"),
     ];
     for dir in cache_dirs {
         let _ = std::fs::remove_dir_all(dir);
