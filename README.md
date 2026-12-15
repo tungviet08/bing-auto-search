@@ -3,7 +3,7 @@
 Tool Python dùng **Playwright** để mở trình duyệt thật (Microsoft Edge hoặc Google Chrome), tự động gõ từng ký tự và tìm kiếm các từ khóa ngẫu nhiên trên Bing.
 
 ## Tính năng
-- Mở trình duyệt thật (`msedge` hoặc `chrome`), gõ phím tự nhiên và nhấn Enter.
+- Mở trình duyệt Microsoft Edge, gõ phím tự nhiên và nhấn Enter.
 - Tùy chọn số lần tìm kiếm mỗi lượt chạy (nhập trực tiếp khi chạy hoặc truyền qua `--count`).
 - Tự động sinh từ khóa ngẫu nhiên (hỗ trợ tiếng Việt + tiếng Anh) và tránh trùng lặp trong cùng 1 lần chạy.
 - Hỗ trợ file từ khóa riêng (`--keywords-file`) và lưu profile đăng nhập (`--profile-dir`).
