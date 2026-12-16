@@ -10,23 +10,20 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: linear-gradient(145deg, #CFDCE6 0%, #DCE4EC 50%, #C7D5E2 100%);
-      --blob-1: rgba(56, 152, 168, 0.34);
-      --blob-2: rgba(99, 134, 214, 0.28);
-      --blob-3: rgba(154, 126, 204, 0.24);
-      --glass: rgba(255, 255, 255, 0.44);
-      --glass-sheen: linear-gradient(165deg, rgba(255, 255, 255, 0.52) 0%, rgba(255, 255, 255, 0.08) 42%, rgba(255, 255, 255, 0.0) 100%);
-      --cursor-glow: rgba(255, 255, 255, 0.28);
-      --glass-subtle: rgba(255, 255, 255, 0.30);
-      --glass-pill: rgba(255, 255, 255, 0.70);
-      --glass-border: rgba(255, 255, 255, 0.62);
-      --glass-rim: rgba(255, 255, 255, 0.85);
-      --glass-shadow: 0 24px 60px rgba(15, 23, 42, 0.14);
-      --text: #0F172A;
-      --text-muted: #475569;
-      --accent: #0F766E;
-      --accent-2: #0D9488;
-      --accent-soft: rgba(15, 118, 110, 0.16);
+      --bg: #f4f4f2;
+      --glass: rgba(255, 255, 255, 0.56);
+      --glass-sheen: linear-gradient(165deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.14) 45%, rgba(255, 255, 255, 0.0) 100%);
+      --cursor-glow: rgba(255, 255, 255, 0.35);
+      --glass-subtle: rgba(255, 255, 255, 0.42);
+      --glass-pill: rgba(255, 255, 255, 0.78);
+      --glass-border: rgba(255, 255, 255, 0.72);
+      --glass-rim: rgba(255, 255, 255, 0.92);
+      --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.10);
+      --text: #111827;
+      --text-muted: #4B5563;
+      --accent: #18181B;
+      --accent-2: #27272A;
+      --accent-soft: rgba(24, 24, 27, 0.10);
       --danger: #DC2626;
       --danger-soft: rgba(220, 38, 38, 0.14);
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
@@ -36,23 +33,20 @@
     }
 
     html[data-theme="dark"] {
-      --bg: linear-gradient(145deg, #0B111C 0%, #101827 52%, #0B131F 100%);
-      --blob-1: rgba(20, 148, 140, 0.28);
-      --blob-2: rgba(56, 114, 200, 0.24);
-      --blob-3: rgba(124, 92, 196, 0.20);
-      --glass: rgba(24, 32, 48, 0.42);
-      --glass-sheen: linear-gradient(165deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 38%, rgba(255, 255, 255, 0.0) 100%);
-      --cursor-glow: rgba(255, 255, 255, 0.08);
-      --glass-subtle: rgba(255, 255, 255, 0.06);
-      --glass-pill: rgba(255, 255, 255, 0.15);
-      --glass-border: rgba(255, 255, 255, 0.16);
-      --glass-rim: rgba(255, 255, 255, 0.26);
-      --glass-shadow: 0 28px 70px rgba(0, 0, 0, 0.52);
-      --text: #F1F5F9;
-      --text-muted: #94A3B8;
-      --accent: #0D9488;
-      --accent-2: #14B8A6;
-      --accent-soft: rgba(20, 184, 166, 0.20);
+      --bg: #0c0c0f;
+      --glass: rgba(18, 18, 22, 0.60);
+      --glass-sheen: linear-gradient(165deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 40%, rgba(255, 255, 255, 0.0) 100%);
+      --cursor-glow: rgba(255, 255, 255, 0.09);
+      --glass-subtle: rgba(255, 255, 255, 0.07);
+      --glass-pill: rgba(255, 255, 255, 0.16);
+      --glass-border: rgba(255, 255, 255, 0.15);
+      --glass-rim: rgba(255, 255, 255, 0.24);
+      --glass-shadow: 0 28px 70px rgba(0, 0, 0, 0.62);
+      --text: #F4F4F5;
+      --text-muted: #A1A1AA;
+      --accent: #E4E4E7;
+      --accent-2: #F4F4F5;
+      --accent-soft: rgba(255, 255, 255, 0.14);
       --danger: #F87171;
       --danger-soft: rgba(248, 113, 113, 0.18);
     }
@@ -70,8 +64,10 @@
       min-height: 100vh;
       height: 100vh;
       display: flex;
+      flex-direction: column;
       align-items: center;
       justify-content: center;
+      gap: 12px;
       padding: clamp(10px, 3vw, 24px);
       overflow-x: hidden;
       overflow-y: auto;
@@ -81,71 +77,15 @@
       user-select: none;
     }
 
-    /* Ambient Organic Wallpaper Shapes */
-    .ambient {
-      position: fixed;
-      inset: 0;
-      pointer-events: none;
-      overflow: hidden;
-      z-index: 0;
-    }
-
-    .blob {
-      position: absolute;
-      border-radius: 42% 58% 63% 37% / 45% 40% 60% 55%;
-      filter: blur(44px);
-      will-change: transform;
-    }
-
-    .blob-1 {
-      width: 310px;
-      height: 290px;
-      background: var(--blob-1);
-      top: -60px;
-      left: -50px;
-      animation: drift1 18s ease-in-out infinite alternate;
-    }
-
-    .blob-2 {
-      width: 320px;
-      height: 280px;
-      background: var(--blob-2);
-      bottom: -70px;
-      right: -55px;
-      animation: drift2 21s ease-in-out infinite alternate;
-    }
-
-    .blob-3 {
-      width: 210px;
-      height: 210px;
-      background: var(--blob-3);
-      top: 38%;
-      left: 32%;
-      animation: drift3 15s ease-in-out infinite alternate;
-    }
-
-    @keyframes drift1 {
-      from { transform: translate(0, 0) rotate(0deg) scale(1); }
-      to { transform: translate(40px, 30px) rotate(18deg) scale(1.08); }
-    }
-
-    @keyframes drift2 {
-      from { transform: translate(0, 0) rotate(0deg) scale(1); }
-      to { transform: translate(-38px, -28px) rotate(-15deg) scale(1.06); }
-    }
-
-    @keyframes drift3 {
-      from { transform: translate(0, 0) scale(1); }
-      to { transform: translate(-24px, 22px) scale(0.94); }
-    }
-
     /* iOS Liquid Glass Card */
     .app {
       position: relative;
       z-index: 1;
       width: 100%;
       max-width: 640px;
-      max-height: calc(100vh - clamp(20px, 6vw, 48px));
+      flex: 0 1 auto;
+      min-height: 0;
+      max-height: calc(100vh - clamp(84px, 12vh, 112px));
       background: var(--glass);
       backdrop-filter: blur(40px) saturate(195%);
       -webkit-backdrop-filter: blur(40px) saturate(195%);
@@ -204,6 +144,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
+      flex-wrap: wrap;
       gap: 10px;
     }
 
@@ -242,33 +183,12 @@
     .version {
       font-size: 11px;
       font-weight: 600;
+      font-variant-numeric: tabular-nums;
       color: var(--text-muted);
       background: var(--glass-subtle);
       border: 1px solid var(--glass-border);
       padding: 2px 8px;
       border-radius: 999px;
-    }
-
-    .points-pill {
-      display: none;
-      align-items: center;
-      gap: 4px;
-      font-size: 11.5px;
-      font-weight: 700;
-      color: var(--accent-2);
-      background: var(--accent-soft);
-      border: 1px solid rgba(20, 184, 166, 0.35);
-      padding: 3px 9px;
-      border-radius: 999px;
-      transition: transform 220ms var(--spring), background-color 220ms var(--ease);
-    }
-
-    .points-pill.visible {
-      display: inline-flex;
-    }
-
-    .points-pill.bump {
-      transform: scale(1.14);
     }
 
     .header-actions {
@@ -278,57 +198,253 @@
       flex-shrink: 0;
     }
 
-    .icon-btn {
-      height: 34px;
-      padding: 0 12px;
-      border-radius: 999px;
-      border: 1px solid var(--glass-border);
-      background: var(--glass-subtle);
-      backdrop-filter: blur(16px);
-      box-shadow: inset 0 1px 0 var(--glass-rim);
-      color: var(--text-muted);
-      display: inline-flex;
-      align-items: center;
-      gap: 6px;
-      font-family: inherit;
-      font-size: 12px;
-      font-weight: 600;
-      cursor: pointer;
-      max-width: 138px;
-      transition: background-color 200ms var(--ease), color 200ms var(--ease), transform 220ms var(--spring);
+    .seg-btn:focus-visible,
+    .step-btn:focus-visible,
+    .update-btn:focus-visible,
+    .uiverse-neu-btn:focus-visible,
+    .uiverse-user-btn:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
     }
 
-    .icon-btn span {
+    /* From Uiverse.io by _1999 - https://uiverse.io/_1999/ordinary-owl-17
+       MIT License, Copyright (c) Ashon-G (Vashon Gonzales), _1999 (邓灯)
+       From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/dull-kangaroo-63
+       MIT License, Copyright (c) Ashon-G (Vashon Gonzales), adamgiebl (Adam Giebl) */
+    .uiverse-user-btn {
+      --duration: 7s;
+      --easing: linear;
+      --c-color-1: #ffd58c;
+      --c-color-2: #69a5ff;
+      --c-color-3: #c29fff;
+      --c-color-4: rgba(140, 232, 255, 0.7);
+      --c-shadow: rgba(99, 85, 255, 0.59);
+      --c-shadow-inset-top: rgba(132, 156, 255, 0.9);
+      --c-shadow-inset-bottom: rgba(62, 145, 255, 0.614);
+      --c-radial-inner: #2637a4;
+      --c-radial-outer: #5f64ea;
+      --c-color: #ffffff;
+      -webkit-tap-highlight-color: transparent;
+      -webkit-appearance: none;
+      position: relative;
+      cursor: pointer;
+      border: none;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      border-radius: 24px;
+      padding: 0;
+      margin: 0;
+      text-align: center;
+      font-family: inherit;
+      font-weight: 600;
+      font-size: 13px;
+      letter-spacing: 0.03em;
+      line-height: 1.3;
+      color: var(--c-color);
+      background: radial-gradient(
+        circle,
+        var(--c-radial-inner),
+        var(--c-radial-outer) 80%
+      );
+      box-shadow: 0 0 14px var(--c-shadow);
+    }
+
+    html[data-theme="dark"] .uiverse-user-btn {
+      --c-color-1: rgba(26, 163, 255, .7);
+      --c-color-2: #1aff1a;
+      --c-color-3: #ff1a75;
+      --c-color-4: rgba(26, 232, 255, .7);
+      --c-shadow: rgba(87, 223, 255, .5);
+      --c-shadow-inset-top: rgba(52, 223, 255, .9);
+      --c-shadow-inset-bottom: rgba(215, 250, 255, .8);
+      --c-radial-inner: #15d2ff;
+      --c-radial-outer: #72faff;
+      --c-color: #fff;
+      letter-spacing: 0.02em;
+    }
+
+    .uiverse-user-btn:hover {
+      --duration: 1400ms;
+    }
+
+    .uiverse-user-btn:before {
+      content: '';
+      pointer-events: none;
+      position: absolute;
+      z-index: 3;
+      left: 0;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      border-radius: 28px;
+      box-shadow: inset 0 3px 12px var(--c-shadow-inset-top), inset 0 -3px 4px var(--c-shadow-inset-bottom);
+    }
+
+    html[data-theme="dark"] .uiverse-user-btn:before {
+      border-radius: 24px;
+    }
+
+    .uiverse-user-wrapper {
+      -webkit-mask-image: -webkit-radial-gradient(white, black);
+      position: relative;
+      overflow: hidden;
+      border-radius: 26px;
+      min-width: 108px;
+      max-width: 170px;
+      padding: 8px 14px;
+    }
+
+    html[data-theme="dark"] .uiverse-user-wrapper {
+      border-radius: 24px;
+    }
+
+    .uiverse-user-wrapper span {
+      display: inline-block;
+      position: relative;
+      z-index: 1;
+      max-width: 142px;
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      vertical-align: middle;
     }
 
-    .icon-btn:hover {
-      color: var(--text);
-      background: var(--glass-pill);
-      transform: translateY(-1px);
+    .uiverse-user-wrapper .uiverse-user-circle {
+      position: absolute;
+      left: 0;
+      top: 0;
+      width: 40px;
+      height: 40px;
+      border-radius: 50%;
+      filter: blur(var(--blur, 8px));
+      background: var(--background, transparent);
+      transform: translate(var(--x, 0), var(--y, 0)) translateZ(0);
+      animation: var(--animation, none) var(--duration) var(--easing) infinite;
     }
 
-    .icon-btn:active {
-      transform: scale(0.93);
+    .uiverse-user-wrapper .uiverse-circle-1,
+    .uiverse-user-wrapper .uiverse-circle-9,
+    .uiverse-user-wrapper .uiverse-circle-10 {
+      --background: var(--c-color-4);
     }
 
-    .icon-btn svg {
-      width: 15px;
-      height: 15px;
-      flex-shrink: 0;
-      transition: transform 420ms var(--spring);
+    .uiverse-user-wrapper .uiverse-circle-3,
+    .uiverse-user-wrapper .uiverse-circle-4 {
+      --background: var(--c-color-2);
+      --blur: 14px;
     }
 
-    .icon-btn.theme-btn {
+    .uiverse-user-wrapper .uiverse-circle-5,
+    .uiverse-user-wrapper .uiverse-circle-6 {
+      --background: var(--c-color-3);
+      --blur: 16px;
+    }
+
+    .uiverse-user-wrapper .uiverse-circle-2,
+    .uiverse-user-wrapper .uiverse-circle-7,
+    .uiverse-user-wrapper .uiverse-circle-8,
+    .uiverse-user-wrapper .uiverse-circle-11,
+    .uiverse-user-wrapper .uiverse-circle-12 {
+      --background: var(--c-color-1);
+      --blur: 12px;
+    }
+
+    .uiverse-user-wrapper .uiverse-circle-1 { --x: 0; --y: -40px; --animation: uiverse-circle-1; }
+    .uiverse-user-wrapper .uiverse-circle-2 { --x: 92px; --y: 8px; --animation: uiverse-circle-2; }
+    .uiverse-user-wrapper .uiverse-circle-3 { --x: -12px; --y: -12px; --animation: uiverse-circle-3; }
+    .uiverse-user-wrapper .uiverse-circle-4 { --x: 80px; --y: -12px; --animation: uiverse-circle-4; }
+    .uiverse-user-wrapper .uiverse-circle-5 { --x: 12px; --y: -4px; --animation: uiverse-circle-5; }
+    .uiverse-user-wrapper .uiverse-circle-6 { --x: 56px; --y: 16px; --animation: uiverse-circle-6; }
+    .uiverse-user-wrapper .uiverse-circle-7 { --x: 8px; --y: 28px; --animation: uiverse-circle-7; }
+    .uiverse-user-wrapper .uiverse-circle-8 { --x: 28px; --y: -4px; --animation: uiverse-circle-8; }
+    .uiverse-user-wrapper .uiverse-circle-9 { --x: 20px; --y: -12px; --animation: uiverse-circle-9; }
+    .uiverse-user-wrapper .uiverse-circle-10 { --x: 64px; --y: 16px; --animation: uiverse-circle-10; }
+    .uiverse-user-wrapper .uiverse-circle-11 { --x: 4px; --y: 4px; --animation: uiverse-circle-11; }
+    .uiverse-user-wrapper .uiverse-circle-12 { --blur: 14px; --x: 52px; --y: 4px; --animation: uiverse-circle-12; }
+
+    @keyframes uiverse-circle-1 { 33% { transform: translate(0px, 16px) translateZ(0); } 66% { transform: translate(12px, 64px) translateZ(0); } }
+    @keyframes uiverse-circle-2 { 33% { transform: translate(80px, -10px) translateZ(0); } 66% { transform: translate(72px, -48px) translateZ(0); } }
+    @keyframes uiverse-circle-3 { 33% { transform: translate(20px, 12px) translateZ(0); } 66% { transform: translate(12px, 4px) translateZ(0); } }
+    @keyframes uiverse-circle-4 { 33% { transform: translate(76px, -12px) translateZ(0); } 66% { transform: translate(112px, -8px) translateZ(0); } }
+    @keyframes uiverse-circle-5 { 33% { transform: translate(84px, 28px) translateZ(0); } 66% { transform: translate(40px, -32px) translateZ(0); } }
+    @keyframes uiverse-circle-6 { 33% { transform: translate(28px, -16px) translateZ(0); } 66% { transform: translate(76px, -56px) translateZ(0); } }
+    @keyframes uiverse-circle-7 { 33% { transform: translate(8px, 28px) translateZ(0); } 66% { transform: translate(20px, -60px) translateZ(0); } }
+    @keyframes uiverse-circle-8 { 33% { transform: translate(32px, -4px) translateZ(0); } 66% { transform: translate(56px, -20px) translateZ(0); } }
+    @keyframes uiverse-circle-9 { 33% { transform: translate(20px, -12px) translateZ(0); } 66% { transform: translate(80px, -8px) translateZ(0); } }
+    @keyframes uiverse-circle-10 { 33% { transform: translate(68px, 20px) translateZ(0); } 66% { transform: translate(100px, 28px) translateZ(0); } }
+    @keyframes uiverse-circle-11 { 33% { transform: translate(4px, 4px) translateZ(0); } 66% { transform: translate(68px, 20px) translateZ(0); } }
+    @keyframes uiverse-circle-12 { 33% { transform: translate(56px, 0px) translateZ(0); } 66% { transform: translate(60px, -32px) translateZ(0); } }
+
+    /* From Uiverse.io by Creatlydev - https://uiverse.io/Creatlydev/massive-quail-70
+       MIT License, Copyright (c) Creatlydev (Samir Yangua Ruiz) */
+    .uiverse-theme-toggle {
+      position: relative;
+      background-color: #fff;
+      color: #334155;
       width: 34px;
-      padding: 0;
+      height: 34px;
+      border-radius: 50%;
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      box-shadow: 0 0 24px 6px rgba(0, 0, 0, 0.10);
+      line-height: 1;
+      flex-shrink: 0;
+      transition: background-color 240ms var(--ease), color 240ms var(--ease);
+    }
+
+    html[data-theme="dark"] .uiverse-theme-toggle {
+      background-color: rgb(20, 20, 20);
+      color: #e2e8f0;
+      box-shadow: 0 0 24px 6px rgba(0, 0, 0, 0.35);
+    }
+
+    .uiverse-theme-toggle::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
+    }
+
+    .uiverse-theme-toggle:has(.uiverse-theme-input:focus-visible) {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 3px;
+    }
+
+    .uiverse-theme-input {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      pointer-events: none;
+    }
+
+    .uiverse-theme-icon {
+      grid-column: 1 / 1;
+      grid-row: 1 / 1;
+      transition: transform 500ms;
+      line-height: 0.1;
+      display: flex;
+      align-items: center;
       justify-content: center;
     }
 
-    .icon-btn.theme-btn.spin svg {
-      transform: rotate(180deg) scale(0.85);
+    .uiverse-theme-icon--moon {
+      transition-delay: 200ms;
+    }
+
+    .uiverse-theme-icon--sun {
+      transform: scale(0);
+    }
+
+    #themeSwitch:checked + .uiverse-theme-icon--moon {
+      transform: rotate(360deg) scale(0);
+    }
+
+    #themeSwitch:checked ~ .uiverse-theme-icon--sun {
+      transition-delay: 200ms;
+      transform: scale(1) rotate(360deg);
     }
 
     /* Update Banner */
@@ -337,14 +453,13 @@
       align-items: center;
       justify-content: space-between;
       gap: 10px;
-      padding: 10px 14px;
-      border-radius: 999px;
+      padding: 9px 14px;
+      border-radius: 16px;
       background: var(--accent-soft);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--accent);
+      border: 1px solid rgba(20, 184, 166, 0.35);
       font-size: 12.5px;
       font-weight: 600;
-      animation: slideDown 320ms var(--ease) both;
+      animation: slideDown 300ms var(--ease);
     }
 
     .update-banner.visible {
@@ -357,11 +472,11 @@
     }
 
     .update-btn {
-      padding: 5px 12px;
-      border-radius: 999px;
       border: none;
       background: var(--accent);
       color: #FFFFFF;
+      padding: 6px 13px;
+      border-radius: 999px;
       font-family: inherit;
       font-size: 12px;
       font-weight: 600;
@@ -373,7 +488,7 @@
       transform: scale(0.95);
     }
 
-    /* iOS Segmented Capsule */
+    /* Segmented Capsule (JkHuger style) */
     .mode-block {
       display: flex;
       flex-direction: column;
@@ -384,9 +499,9 @@
       position: relative;
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      background: var(--glass-subtle);
-      border: 1px solid var(--glass-border);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      background: rgba(89, 103, 120, 0.16);
+      border: none;
+      box-shadow: inset 2px 2px 0 0 rgba(0, 0, 0, 0.10);
       border-radius: 999px;
       padding: 4px;
     }
@@ -397,12 +512,11 @@
       left: 4px;
       width: calc((100% - 8px) / 2);
       height: calc(100% - 8px);
-      background: var(--glass-pill);
-      backdrop-filter: blur(20px);
+      background: #EEEEEE;
       border-radius: 999px;
-      border: 1px solid var(--glass-border);
-      box-shadow: 0 4px 16px rgba(0, 0, 0, 0.10), inset 0 1px 0 var(--glass-rim);
-      transition: transform 380ms var(--spring), background-color 300ms var(--ease);
+      border: none;
+      box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.14);
+      transition: transform 400ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
       pointer-events: none;
     }
 
@@ -414,15 +528,19 @@
       color: var(--text-muted);
       font-family: inherit;
       font-size: 13px;
-      font-weight: 600;
+      font-weight: 700;
       padding: 9px 6px;
       border-radius: 999px;
       cursor: pointer;
-      transition: color 220ms var(--ease);
+      transition: color 200ms ease-out, transform 200ms ease-out;
+    }
+
+    .seg-btn:hover {
+      color: #3290B1;
     }
 
     .seg-btn.active {
-      color: var(--text);
+      color: #596778;
     }
 
     .mode-hint {
@@ -451,11 +569,93 @@
       gap: 6px;
     }
 
+    .field-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 4px;
+    }
+
     .field label {
       font-size: 12px;
       font-weight: 600;
       color: var(--text-muted);
-      padding-left: 6px;
+    }
+
+    /* From Uiverse.io by Galahhad - https://uiverse.io/Galahhad/happy-warthog-87
+       MIT License, Copyright (c) Galahhad (Galahad) */
+    .uiverse-switch {
+      position: relative;
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .uiverse-switch::after {
+      content: "";
+      position: absolute;
+      inset: -8px -4px;
+    }
+
+    .uiverse-switch:has(.uiverse-switch-checkbox:focus-visible) .uiverse-switch-slider {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
+    }
+
+    .uiverse-switch-checkbox {
+      position: absolute;
+      opacity: 0;
+      width: 1px;
+      height: 1px;
+      margin: 0;
+      pointer-events: none;
+    }
+
+    .uiverse-switch-slider {
+      width: 48px;
+      height: 24px;
+      background-color: lightgray;
+      border-radius: 20px;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      border: 3px solid transparent;
+      transition-property: background-color;
+      transition-duration: 300ms;
+      box-shadow: 0 0 10px 0 rgb(0, 0, 0, 0.25) inset;
+      cursor: pointer;
+    }
+
+    .uiverse-switch-slider::before {
+      content: '';
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-color: #fff;
+      transform: translateX(-24px);
+      border-radius: 20px;
+      transition-property: transform, box-shadow;
+      transition-duration: 300ms;
+      box-shadow: 0 0 10px 3px rgb(0, 0, 0, 0.25);
+    }
+
+    .uiverse-switch-checkbox:checked ~ .uiverse-switch-slider::before {
+      transform: translateX(24px);
+      box-shadow: 0 0 10px 3px rgb(0, 0, 0, 0.25);
+    }
+
+    .uiverse-switch-checkbox:checked ~ .uiverse-switch-slider {
+      background-color: #2196F3;
+    }
+
+    .uiverse-switch-checkbox:active ~ .uiverse-switch-slider::before,
+    .uiverse-switch:active .uiverse-switch-slider::before {
+      transform: translate(0);
+    }
+
+    .field.disabled .stepper {
+      opacity: 0.38;
+      pointer-events: none;
     }
 
     .stepper {
@@ -467,35 +667,54 @@
       box-shadow: inset 0 1px 0 var(--glass-rim);
       border-radius: 999px;
       padding: 4px;
-      transition: border-color 200ms var(--ease);
+      transition: border-color 200ms var(--ease), opacity 220ms var(--ease);
     }
 
     .stepper:focus-within {
       border-color: var(--accent-2);
     }
 
+    /* From Uiverse.io by JkHuger - https://uiverse.io/JkHuger/tough-skunk-14
+       MIT License, Copyright (c) JkHuger (JkHuger) */
     .step-btn {
+      position: relative;
       width: 32px;
       height: 32px;
-      border-radius: 999px;
-      border: 1px solid var(--glass-border);
-      background: var(--glass-pill);
-      box-shadow: inset 0 1px 0 var(--glass-rim);
-      color: var(--text);
-      font-size: 16px;
-      font-weight: 600;
+      border-radius: 100%;
+      border: none;
+      background: #EEEEEE;
+      color: #596778;
+      font-size: 17px;
+      font-weight: 700;
+      line-height: 32px;
+      text-align: center;
       cursor: pointer;
       display: grid;
       place-items: center;
-      transition: transform 180ms var(--spring), background-color 180ms var(--ease);
+      box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.14);
+      transform: translate3d(0, 0, 0);
+      transition:
+        transform 400ms cubic-bezier(0.175, 0.885, 0.32, 1.275),
+        background-color 200ms ease-out,
+        color 200ms ease-out;
+    }
+
+    .step-btn::after {
+      content: "";
+      position: absolute;
+      inset: -4px;
     }
 
     .step-btn:hover {
-      background: var(--accent-soft);
+      background: #EEEEEE;
+      color: #3290B1;
+      transform: scale(1.18) translate3d(0, 0, 0);
     }
 
     .step-btn:active {
-      transform: scale(0.86);
+      transition-timing-function: linear;
+      transition-duration: 150ms;
+      transform: scale(0.96) translate3d(0, 0, 0);
     }
 
     .stepper input {
@@ -507,9 +726,15 @@
       font-family: inherit;
       font-size: 15px;
       font-weight: 700;
-      outline: none;
+      font-variant-numeric: tabular-nums;
+      border-radius: 8px;
       transition: transform 180ms var(--spring);
       -moz-appearance: textfield;
+    }
+
+    .stepper input:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
     }
 
     .stepper input.pop {
@@ -522,47 +747,61 @@
       margin: 0;
     }
 
-    /* iOS Liquid Glass Primary Pill CTA */
-    .cta-btn {
+    /* From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/good-mouse-67
+       MIT License, Copyright (c) adamgiebl (Adam Giebl) */
+    .uiverse-neu-btn {
       width: 100%;
-      height: 46px;
-      border: 1px solid rgba(255, 255, 255, 0.28);
-      border-radius: 999px;
-      background: linear-gradient(180deg, rgba(20, 184, 166, 0.88) 0%, rgba(13, 148, 136, 0.92) 100%);
-      backdrop-filter: blur(16px);
-      box-shadow: 0 8px 22px rgba(13, 148, 136, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.35);
-      color: #F8FAFC;
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: -0.01em;
+      background-color: #e0e0e0;
+      border-radius: 50px;
+      box-shadow: inset 4px 4px 10px #bcbcbc, inset -4px -4px 10px #ffffff;
+      color: #4d4d4d;
       cursor: pointer;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      transition: transform 200ms var(--spring), filter 200ms var(--ease), background 220ms var(--ease);
+      font-family: inherit;
+      font-size: 18px;
+      font-weight: 600;
+      padding: 15px 40px;
+      transition-property: box-shadow, background-color, border-color, color, transform;
+      transition-duration: 200ms;
+      transition-timing-function: ease-in-out;
+      border: 2px solid rgb(206, 206, 206);
     }
 
-    .cta-btn:hover {
-      filter: brightness(1.06);
-      transform: translateY(-1px);
+    .uiverse-neu-btn:hover {
+      box-shadow: inset 2px 2px 5px #bcbcbc, inset -2px -2px 5px #ffffff, 2px 2px 5px #bcbcbc, -2px -2px 5px #ffffff;
     }
 
-    .cta-btn:active {
-      transform: scale(0.965);
+    .uiverse-neu-btn:focus-visible {
+      box-shadow: inset 2px 2px 5px #bcbcbc, inset -2px -2px 5px #ffffff, 2px 2px 5px #bcbcbc, -2px -2px 5px #ffffff;
     }
 
-    .cta-btn.stop {
-      background: var(--danger-soft);
-      border-color: var(--danger);
-      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.16);
-      color: var(--danger);
+    .uiverse-neu-btn:active {
+      transform: scale(0.96);
     }
 
-    .cta-btn.stop:hover {
-      background: var(--danger);
-      color: #FFFFFF;
+    .uiverse-neu-btn.is-running {
+      background-color: #f3d6d6;
+      color: #b91c1c;
+      border-color: #e5b4b4;
+      box-shadow: inset 4px 4px 10px #d4a6a6, inset -4px -4px 10px #ffffff;
+    }
+
+    html[data-theme="dark"] .uiverse-neu-btn {
+      background-color: #1e293b;
+      color: #e2e8f0;
+      border-color: #334155;
+      box-shadow: inset 4px 4px 10px #0f172a, inset -4px -4px 10px #293548;
+    }
+
+    html[data-theme="dark"] .uiverse-neu-btn:hover,
+    html[data-theme="dark"] .uiverse-neu-btn:focus-visible {
+      box-shadow: inset 2px 2px 5px #0f172a, inset -2px -2px 5px #293548, 2px 2px 6px rgba(0, 0, 0, 0.45), -2px -2px 6px rgba(255, 255, 255, 0.04);
+    }
+
+    html[data-theme="dark"] .uiverse-neu-btn.is-running {
+      background-color: #451a1a;
+      color: #fecaca;
+      border-color: #7f1d1d;
+      box-shadow: inset 4px 4px 10px #280d0d, inset -4px -4px 10px #5c2424;
     }
 
     /* Progress & Glass Log */
@@ -580,6 +819,7 @@
       justify-content: space-between;
       font-size: 12px;
       font-weight: 600;
+      font-variant-numeric: tabular-nums;
       color: var(--text-muted);
       padding: 0 4px;
     }
@@ -633,15 +873,14 @@
       font-size: 12.5px;
       line-height: 1.45;
       color: var(--text-muted);
+      user-select: text;
+      cursor: text;
     }
 
     @media (max-width: 420px) {
       .counts-grid {
         grid-template-columns: 1fr;
         gap: 10px;
-      }
-      .version {
-        display: none;
       }
     }
 
@@ -672,6 +911,322 @@
       to { opacity: 1; transform: translateY(0); }
     }
 
+    /* Footer bar, Donate & Delete buttons */
+    .footer-bar {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      max-width: 640px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-shrink: 0;
+    }
+
+    /* From Uiverse.io by htwarriors108 - https://uiverse.io/htwarriors108/tender-cobra-44
+       MIT License, Copyright (c) htwarriors108 (HT WARRIORS) */
+    .uiverse-love-btn {
+      background-color: #fff;
+      position: relative;
+      list-style: none;
+      width: 50px;
+      height: 50px;
+      border-radius: 50px;
+      cursor: pointer;
+      box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.1);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      transition-property: width, box-shadow, transform;
+      transition-duration: 0.5s;
+      border: none;
+    }
+
+    .uiverse-love-btn:active {
+      scale: 1.2;
+    }
+
+    .uiverse-love-btn:hover,
+    .uiverse-love-btn:focus-visible {
+      width: 165px;
+      box-shadow: 0px 10px 25px rgba(0, 0, 0, 0);
+    }
+
+    .uiverse-love-btn::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      border-radius: 50px;
+      background: linear-gradient(45deg, var(--i), var(--j));
+      opacity: 0;
+      transition-property: opacity;
+      transition-duration: 0.5s;
+    }
+
+    .uiverse-love-btn:hover::before,
+    .uiverse-love-btn:focus-visible::before {
+      opacity: 1;
+    }
+
+    .uiverse-love-btn::after {
+      content: '';
+      position: absolute;
+      top: 10px;
+      width: 100%;
+      height: 100%;
+      border-radius: 50px;
+      background: linear-gradient(45deg, var(--i), var(--j));
+      filter: blur(15px);
+      transition-property: opacity;
+      transition-duration: 0.5s;
+      z-index: -1;
+      opacity: 0;
+    }
+
+    .uiverse-love-btn:hover::after,
+    .uiverse-love-btn:focus-visible::after {
+      opacity: 0.5;
+    }
+
+    .uiverse-love-btn svg {
+      color: #777;
+      width: auto;
+      height: 24px;
+      transition-property: transform, color;
+      transition-duration: 0.5s;
+      transition-delay: 0.25s;
+    }
+
+    .uiverse-love-btn:hover svg,
+    .uiverse-love-btn:focus-visible svg {
+      transform: scale(0);
+      color: #fff;
+      transition-delay: 0s;
+    }
+
+    .uiverse-love-btn span {
+      position: absolute;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .uiverse-love-btn .uiverse-love-title {
+      color: #fff;
+      font-size: 1.05em;
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      transform: scale(0);
+      transition-property: transform;
+      transition-duration: 0.5s;
+      transition-delay: 0s;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .uiverse-love-btn:hover .uiverse-love-title,
+    .uiverse-love-btn:focus-visible .uiverse-love-title {
+      transform: scale(1);
+      transition-delay: 0.25s;
+    }
+
+    .uiverse-love-btn:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 3px;
+    }
+
+    html[data-theme="dark"] .uiverse-love-btn {
+      background-color: rgb(20, 20, 20);
+      box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.35);
+    }
+
+    html[data-theme="dark"] .uiverse-love-btn svg {
+      color: #e2e8f0;
+    }
+
+    /* From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/smart-emu-83
+       MIT License, Copyright (c) vinodjangid07 (Vinod Jangid) */
+    .uiverse-del-btn {
+      position: relative;
+      width: 50px;
+      height: 50px;
+      border-radius: 50%;
+      background-color: #ffffff;
+      border: none;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.10);
+      cursor: pointer;
+      transition-property: width, border-radius, background-color;
+      transition-duration: .3s;
+      overflow: hidden;
+    }
+
+    .uiverse-del-svg {
+      width: 12px;
+      transition-property: width, transform;
+      transition-duration: .3s;
+    }
+
+    .uiverse-del-svg path {
+      fill: #334155;
+      transition: fill .3s;
+    }
+
+    .uiverse-del-btn:hover,
+    .uiverse-del-btn:focus-visible {
+      width: 140px;
+      border-radius: 50px;
+      background-color: rgb(255, 69, 69);
+      align-items: center;
+    }
+
+    .uiverse-del-btn:hover .uiverse-del-svg path,
+    .uiverse-del-btn:focus-visible .uiverse-del-svg path {
+      fill: white;
+    }
+
+    html[data-theme="dark"] .uiverse-del-btn {
+      background-color: rgb(20, 20, 20);
+      box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
+    }
+
+    html[data-theme="dark"] .uiverse-del-btn .uiverse-del-svg path {
+      fill: white;
+    }
+
+    html[data-theme="dark"] .uiverse-del-btn:hover,
+    html[data-theme="dark"] .uiverse-del-btn:focus-visible {
+      background-color: rgb(255, 69, 69);
+    }
+
+    .uiverse-del-btn:hover .uiverse-del-svg,
+    .uiverse-del-btn:focus-visible .uiverse-del-svg {
+      width: 50px;
+      transform: translateY(60%);
+    }
+
+    .uiverse-del-btn::before {
+      position: absolute;
+      top: -20px;
+      content: "Delete";
+      color: white;
+      transition-property: font-size, opacity, transform;
+      transition-duration: .3s;
+      font-size: 2px;
+    }
+
+    .uiverse-del-btn:hover::before,
+    .uiverse-del-btn:focus-visible::before {
+      font-size: 13px;
+      opacity: 1;
+      transform: translateY(30px);
+    }
+
+    .uiverse-del-btn:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 3px;
+    }
+
+    /* 2-step Delete Confirmation Modal */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      z-index: 100;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(8px);
+      -webkit-backdrop-filter: blur(8px);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overscroll-behavior: contain;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: 100%;
+      max-width: 380px;
+      background: var(--glass-pill);
+      backdrop-filter: blur(30px);
+      -webkit-backdrop-filter: blur(30px);
+      border: 1px solid var(--glass-border);
+      box-shadow: var(--glass-shadow);
+      border-radius: 22px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      color: var(--text);
+    }
+
+    .modal-title {
+      font-size: 16px;
+      font-weight: 700;
+      line-height: 1.25;
+    }
+
+    .modal-body {
+      font-size: 13.5px;
+      line-height: 1.5;
+      color: var(--text-muted);
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    /* From Uiverse.io by SteveBloX - https://uiverse.io/SteveBloX/dangerous-warthog-85
+       MIT License, Copyright (c) SteveBloX (SteveBloX) */
+    .modal-btn {
+      min-height: 40px;
+      padding: 8px 16px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass-subtle);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      user-select: none;
+      transition-property: transform, border-color, background-color;
+      transition-duration: 0.5s;
+    }
+
+    .modal-btn:hover {
+      transform: scale(1.05);
+    }
+
+    .modal-btn:active {
+      transform: scale(0.95) rotateZ(1.7deg);
+    }
+
+    .modal-btn.danger {
+      border-color: transparent;
+      background: var(--danger);
+      color: #FFFFFF;
+    }
+
+    .donate-info {
+      background: var(--glass-subtle);
+      border: 1px solid var(--glass-border);
+      border-radius: 14px;
+      padding: 12px 14px;
+      font-size: 13px;
+      line-height: 1.6;
+      user-select: text;
+      cursor: text;
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -681,12 +1236,6 @@
   </style>
 </head>
 <body>
-  <div class="ambient" aria-hidden="true">
-    <div class="blob blob-1"></div>
-    <div class="blob blob-2"></div>
-    <div class="blob blob-3"></div>
-  </div>
-
   <main class="app" id="appCard">
     <header class="header">
       <div class="brand">
@@ -695,17 +1244,36 @@
         <span class="version" id="versionTag">v1.0.0</span>
       </div>
       <div class="header-actions">
-        <span class="points-pill" id="pointsPill" title="Điểm Microsoft Rewards">-- pts</span>
-        <button class="icon-btn" id="loginBtn" title="Đăng nhập tài khoản Microsoft">
-          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
-            <path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/>
-            <circle cx="12" cy="7" r="4"/>
-          </svg>
-          <span id="loginLabel">Tài khoản</span>
+        <button class="uiverse-user-btn" id="loginBtn" type="button" title="Đăng nhập tài khoản Microsoft">
+          <div class="uiverse-user-wrapper">
+            <span id="loginLabel">Tài khoản</span>
+            <div class="uiverse-user-circle uiverse-circle-12"></div>
+            <div class="uiverse-user-circle uiverse-circle-11"></div>
+            <div class="uiverse-user-circle uiverse-circle-10"></div>
+            <div class="uiverse-user-circle uiverse-circle-9"></div>
+            <div class="uiverse-user-circle uiverse-circle-8"></div>
+            <div class="uiverse-user-circle uiverse-circle-7"></div>
+            <div class="uiverse-user-circle uiverse-circle-6"></div>
+            <div class="uiverse-user-circle uiverse-circle-5"></div>
+            <div class="uiverse-user-circle uiverse-circle-4"></div>
+            <div class="uiverse-user-circle uiverse-circle-3"></div>
+            <div class="uiverse-user-circle uiverse-circle-2"></div>
+            <div class="uiverse-user-circle uiverse-circle-1"></div>
+          </div>
         </button>
-        <button class="icon-btn theme-btn" id="themeBtn" aria-label="Đổi giao diện Sáng / Tối">
-          <svg id="themeIcon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"></svg>
-        </button>
+        <label for="themeSwitch" class="uiverse-theme-toggle" id="themeBtn" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối">
+          <input type="checkbox" class="uiverse-theme-input" id="themeSwitch" />
+          <div class="uiverse-theme-icon uiverse-theme-icon--moon">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
+              <path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"></path>
+            </svg>
+          </div>
+          <div class="uiverse-theme-icon uiverse-theme-icon--sun">
+            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
+              <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.061 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"></path>
+            </svg>
+          </div>
+        </label>
       </div>
     </header>
 
@@ -717,67 +1285,119 @@
     <div class="mode-block">
       <div class="segmented" role="tablist" aria-label="Chế độ chạy">
         <div class="seg-indicator" id="segIndicator"></div>
-        <button class="seg-btn active" data-mode="search" data-index="0">Search</button>
-        <button class="seg-btn" data-mode="full" data-index="1">Full Task</button>
+        <button class="seg-btn active" type="button" role="tab" aria-selected="true" tabindex="0" data-mode="search" data-index="0">Search</button>
+        <button class="seg-btn" type="button" role="tab" aria-selected="false" tabindex="-1" data-mode="full" data-index="1">Full Task</button>
       </div>
-      <div class="mode-hint" id="modeHint">Chạy Search PC &amp; Mobile (nhập 0 để bỏ qua)</div>
+      <div class="mode-hint" id="modeHint">Chạy Search PC &amp; Mobile (bật/tắt từng mục bên dưới)</div>
     </div>
 
     <div class="counts-grid">
-      <div class="field">
-        <label for="pcCount">Search PC</label>
+      <div class="field" id="pcField">
+        <div class="field-head">
+          <label for="pcCount">Search PC</label>
+          <label class="uiverse-switch" aria-label="Bật hoặc tắt Search PC">
+            <input type="checkbox" class="uiverse-switch-checkbox" id="pcToggle" checked />
+            <div class="uiverse-switch-slider"></div>
+          </label>
+        </div>
         <div class="stepper">
           <button class="step-btn" type="button" data-target="pcCount" data-delta="-1">−</button>
-          <input id="pcCount" type="number" min="0" max="200" value="33" />
+          <input id="pcCount" type="number" min="1" max="200" value="33" />
           <button class="step-btn" type="button" data-target="pcCount" data-delta="1">+</button>
         </div>
       </div>
-      <div class="field">
-        <label for="mobileCount">Search Mobile</label>
+      <div class="field" id="mobileField">
+        <div class="field-head">
+          <label for="mobileCount">Search Mobile</label>
+          <label class="uiverse-switch" aria-label="Bật hoặc tắt Search Mobile">
+            <input type="checkbox" class="uiverse-switch-checkbox" id="mobileToggle" checked />
+            <div class="uiverse-switch-slider"></div>
+          </label>
+        </div>
         <div class="stepper">
           <button class="step-btn" type="button" data-target="mobileCount" data-delta="-1">−</button>
-          <input id="mobileCount" type="number" min="0" max="200" value="23" />
+          <input id="mobileCount" type="number" min="1" max="200" value="23" />
           <button class="step-btn" type="button" data-target="mobileCount" data-delta="1">+</button>
         </div>
       </div>
     </div>
 
-    <button class="cta-btn" id="ctaBtn">
-      <svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor">
-        <polygon points="6 4 20 12 6 20 6 4"/>
-      </svg>
-      <span>Bắt đầu</span>
+    <button class="uiverse-neu-btn" id="ctaBtn" type="button">
+      <span id="ctaText">Start</span>
     </button>
 
     <section class="status-box">
       <div class="progress-meta">
-        <span id="phaseText">Sẵn sàng</span>
+        <span id="phaseText" aria-live="polite">Sẵn sàng</span>
         <span id="percentText">0%</span>
       </div>
       <div class="progress-track">
         <div class="progress-fill" id="progressFill"></div>
       </div>
-      <div class="log-feed" id="logFeed">
-        <div class="log-line muted">Chọn chế độ rồi bấm Bắt đầu.</div>
+      <div class="log-feed" id="logFeed" role="log" aria-live="polite" aria-relevant="additions">
+        <div class="log-line muted">Chọn chế độ rồi bấm Start.</div>
       </div>
     </section>
   </main>
+
+  <footer class="footer-bar" id="footerBar">
+    <button class="uiverse-love-btn" id="donateBtn" type="button" style="--i:#a955ff;--j:#ea51ff;" title="Ủng hộ tác giả" aria-label="Mở thông tin donate">
+      <span class="uiverse-love-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
+          <path d="m8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01L8 2.748zM8 15C-7.333 4.868 3.279-3.04 7.824 1.143c.06.055.119.112.176.171a3.12 3.12 0 0 1 .176-.17C12.72-3.042 23.333 4.867 8 15z"></path>
+        </svg>
+      </span>
+      <span class="uiverse-love-title">i love it</span>
+    </button>
+
+    <button class="uiverse-del-btn" id="deleteAppBtn" type="button" title="Xóa app và toàn bộ dữ liệu" aria-label="Xóa app và toàn bộ dữ liệu">
+      <svg viewBox="0 0 448 512" class="uiverse-del-svg" aria-hidden="true"><path d="M135.2 17.7L128 32H32C14.3 32 0 46.3 0 64S14.3 96 32 96H416c17.7 0 32-14.3 32-32s-14.3-32-32-32H320l-7.2-14.3C307.4 6.8 296.3 0 284.2 0H163.8c-12.1 0-23.2 6.8-28.6 17.7zM416 128H32L53.2 467c1.6 25.3 22.6 45 47.9 45H346.9c25.3 0 46.3-19.7 47.9-45L416 128z"></path></svg>
+    </button>
+  </footer>
+
+  <div class="modal-backdrop" id="donateModal" role="dialog" aria-modal="true" aria-labelledby="donateModalTitle">
+    <div class="modal-card">
+      <h2 class="modal-title" id="donateModalTitle">Ủng hộ tác giả</h2>
+      <p class="modal-body">Cảm ơn bạn đã sử dụng Bing Auto Search! Nếu thấy hữu ích, bạn có thể donate qua tài khoản bên dưới:</p>
+      <div class="donate-info" id="donateInfo">
+        <div><strong>Ngân hàng:</strong> MB Bank</div>
+        <div><strong>Số tài khoản:</strong> 0396281108</div>
+        <div><strong>Chủ tài khoản:</strong> NGUYỄN VIẾT TÙNG</div>
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn" id="donateCopyBtn" type="button">Copy STK</button>
+        <button class="modal-btn" id="donateCloseBtn" type="button">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
+    <div class="modal-card">
+      <h2 class="modal-title" id="deleteModalTitle">Xóa Bing Auto Search?</h2>
+      <p class="modal-body" id="deleteModalBody">Bước 1/2: Toàn bộ dữ liệu liên quan (hồ sơ trình duyệt, shortcut, file cấu hình) sẽ được đưa vào danh sách xóa.</p>
+      <div class="modal-actions">
+        <button class="modal-btn" id="deleteCancelBtn" type="button">Hủy</button>
+        <button class="modal-btn danger" id="deleteConfirmBtn" type="button">Tiếp tục</button>
+      </div>
+    </div>
+  </div>
 
   <script>
     const html = document.documentElement;
     const appCard = document.getElementById('appCard');
     const themeBtn = document.getElementById('themeBtn');
-    const themeIcon = document.getElementById('themeIcon');
     const segButtons = Array.from(document.querySelectorAll('.seg-btn'));
     const segIndicator = document.getElementById('segIndicator');
     const modeHint = document.getElementById('modeHint');
     const pcCount = document.getElementById('pcCount');
     const mobileCount = document.getElementById('mobileCount');
+    const pcField = document.getElementById('pcField');
+    const mobileField = document.getElementById('mobileField');
+    const pcToggle = document.getElementById('pcToggle');
+    const mobileToggle = document.getElementById('mobileToggle');
     const ctaBtn = document.getElementById('ctaBtn');
     const loginBtn = document.getElementById('loginBtn');
     const loginLabel = document.getElementById('loginLabel');
-    const pointsPill = document.getElementById('pointsPill');
-    let lastPoints = '';
     const brandDot = document.getElementById('brandDot');
     const phaseText = document.getElementById('phaseText');
     const percentText = document.getElementById('percentText');
@@ -787,6 +1407,7 @@
     const updateBanner = document.getElementById('updateBanner');
     const updateText = document.getElementById('updateText');
     const updateBtn = document.getElementById('updateBtn');
+    const deleteAppBtn = document.getElementById('deleteAppBtn');
 
     let currentMode = 'search';
     let isRunning = false;
@@ -794,9 +1415,39 @@
     let renderedLogIds = new Set();
 
     const MODE_HINTS = {
-      search: 'Chạy Search PC & Mobile (nhập 0 để bỏ qua)',
+      search: 'Chạy Search PC & Mobile (bật/tắt từng mục bên dưới)',
       full: 'Chạy Search PC & Mobile + Daily Set / Earn / Quests',
     };
+
+    let pcEnabled = localStorage.getItem('bing_ui_pc_on') !== 'false';
+    let mobileEnabled = localStorage.getItem('bing_ui_mobile_on') !== 'false';
+
+    function renderToggles() {
+      pcToggle.checked = pcEnabled;
+      pcField.classList.toggle('disabled', !pcEnabled);
+      mobileToggle.checked = mobileEnabled;
+      mobileField.classList.toggle('disabled', !mobileEnabled);
+    }
+
+    renderToggles();
+    pcToggle.addEventListener('change', () => {
+      if (isRunning) {
+        pcToggle.checked = pcEnabled;
+        return;
+      }
+      pcEnabled = pcToggle.checked;
+      localStorage.setItem('bing_ui_pc_on', String(pcEnabled));
+      renderToggles();
+    });
+    mobileToggle.addEventListener('change', () => {
+      if (isRunning) {
+        mobileToggle.checked = mobileEnabled;
+        return;
+      }
+      mobileEnabled = mobileToggle.checked;
+      localStorage.setItem('bing_ui_mobile_on', String(mobileEnabled));
+      renderToggles();
+    });
 
     // Subtle cursor-tracking specular glass light
     appCard.addEventListener('pointermove', (e) => {
@@ -805,30 +1456,35 @@
       appCard.style.setProperty('--my', `${e.clientY - rect.top}px`);
     });
 
-    const SUN_SVG = '<circle cx="12" cy="12" r="4"/><path d="M12 2v2"/><path d="M12 20v2"/><path d="m4.93 4.93 1.41 1.41"/><path d="m17.66 17.66 1.41 1.41"/><path d="M2 12h2"/><path d="M20 12h2"/><path d="m6.34 17.66-1.41 1.41"/><path d="m19.07 4.93-1.41 1.41"/>';
-    const MOON_SVG = '<path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/>';
+    const themeSwitch = document.getElementById('themeSwitch');
 
-    function setTheme(theme, animate = false) {
-      if (animate) {
-        themeBtn.classList.add('spin');
-        setTimeout(() => themeBtn.classList.remove('spin'), 340);
-      }
+    function setTheme(theme) {
       html.setAttribute('data-theme', theme);
       localStorage.setItem('bing_ui_theme', theme);
-      themeIcon.innerHTML = theme === 'dark' ? SUN_SVG : MOON_SVG;
+      const isDark = theme === 'dark';
+      if (themeSwitch) {
+        themeSwitch.checked = !isDark;
+      }
     }
 
-    setTheme(localStorage.getItem('bing_ui_theme') || 'dark', false);
-    themeBtn.addEventListener('click', () => {
-      setTheme(html.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
-    });
+    setTheme(localStorage.getItem('bing_ui_theme') || 'dark');
+    if (themeSwitch) {
+      themeSwitch.addEventListener('change', () => {
+        setTheme(themeSwitch.checked ? 'light' : 'dark');
+      });
+    }
 
     function selectMode(mode) {
       if (isRunning || mode === currentMode) return;
       currentMode = mode;
       const btn = segButtons.find(b => b.dataset.mode === mode) || segButtons[0];
       const idx = Number(btn.dataset.index || 0);
-      segButtons.forEach(b => b.classList.toggle('active', b === btn));
+      segButtons.forEach(b => {
+        const active = b === btn;
+        b.classList.toggle('active', active);
+        b.setAttribute('aria-selected', String(active));
+        b.setAttribute('tabindex', active ? '0' : '-1');
+      });
       segIndicator.style.transform = `translateX(${idx * 100}%)`;
 
       modeHint.classList.add('swap');
@@ -838,7 +1494,20 @@
       }, 140);
     }
 
-    segButtons.forEach(btn => btn.addEventListener('click', () => selectMode(btn.dataset.mode)));
+    segButtons.forEach((btn, idx) => {
+      btn.addEventListener('click', () => selectMode(btn.dataset.mode));
+      btn.addEventListener('keydown', (e) => {
+        if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
+          e.preventDefault();
+          const nextIdx = e.key === 'ArrowRight'
+            ? (idx + 1) % segButtons.length
+            : (idx - 1 + segButtons.length) % segButtons.length;
+          const nextBtn = segButtons[nextIdx];
+          selectMode(nextBtn.dataset.mode);
+          nextBtn.focus();
+        }
+      });
+    });
 
     document.querySelectorAll('.step-btn').forEach(btn => {
       btn.addEventListener('click', () => {
@@ -856,16 +1525,17 @@
       isRunning = running;
       brandDot.classList.toggle('running', running);
       progressFill.classList.toggle('active', running);
-      ctaBtn.classList.toggle('stop', running);
-      ctaBtn.innerHTML = running
-        ? '<svg width="15" height="15" viewBox="0 0 24 24" fill="currentColor"><rect x="6" y="6" width="12" height="12" rx="2"/></svg><span>Dừng lại</span>'
-        : '<svg width="16" height="16" viewBox="0 0 24 24" fill="currentColor"><polygon points="6 4 20 12 6 20 6 4"/></svg><span>Bắt đầu</span>';
+      ctaBtn.classList.toggle('is-running', running);
+      const ctaText = document.getElementById('ctaText');
+      if (ctaText) {
+        ctaText.textContent = running ? 'Stop' : 'Start';
+      }
     }
 
     function syncLogs(logs) {
       if (!logs || logs.length === 0) {
         renderedLogIds.clear();
-        logFeed.innerHTML = '<div class="log-line muted">Chọn chế độ rồi bấm Bắt đầu.</div>';
+        logFeed.innerHTML = '<div class="log-line muted">Chọn chế độ rồi bấm Start.</div>';
         return;
       }
 
@@ -907,8 +1577,8 @@
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           mode: currentMode,
-          pc_count: Number.isNaN(pcVal) ? 33 : Math.max(0, pcVal),
-          mobile_count: Number.isNaN(mobVal) ? 23 : Math.max(0, mobVal),
+          pc_count: pcEnabled ? (Number.isNaN(pcVal) ? 33 : Math.max(0, pcVal)) : 0,
+          mobile_count: mobileEnabled ? (Number.isNaN(mobVal) ? 23 : Math.max(0, mobVal)) : 0,
         }),
       });
       pollState();
@@ -937,6 +1607,104 @@
       }
     });
 
+    const footerBar = document.getElementById('footerBar');
+    const deleteModal = document.getElementById('deleteModal');
+    const deleteModalTitle = document.getElementById('deleteModalTitle');
+    const deleteModalBody = document.getElementById('deleteModalBody');
+    const deleteCancelBtn = document.getElementById('deleteCancelBtn');
+    const deleteConfirmBtn = document.getElementById('deleteConfirmBtn');
+    let deleteStep = 0;
+
+    function openDeleteModal() {
+      deleteStep = 1;
+      deleteModalTitle.textContent = 'Xóa Bing Auto Search?';
+      deleteModalBody.textContent = 'Bước 1/2: Toàn bộ dữ liệu liên quan (hồ sơ trình duyệt, shortcut, file cấu hình) sẽ bị xóa.';
+      deleteConfirmBtn.textContent = 'Tiếp tục';
+      deleteConfirmBtn.disabled = false;
+      appCard.inert = true;
+      footerBar.inert = true;
+      deleteModal.classList.add('open');
+      deleteCancelBtn.focus();
+    }
+
+    function closeDeleteModal() {
+      deleteStep = 0;
+      deleteModal.classList.remove('open');
+      appCard.inert = false;
+      footerBar.inert = false;
+      deleteAppBtn.focus();
+    }
+
+    const donateBtn = document.getElementById('donateBtn');
+    const donateModal = document.getElementById('donateModal');
+    const donateCopyBtn = document.getElementById('donateCopyBtn');
+    const donateCloseBtn = document.getElementById('donateCloseBtn');
+
+    function openDonateModal() {
+      appCard.inert = true;
+      footerBar.inert = true;
+      donateModal.classList.add('open');
+      donateCloseBtn.focus();
+    }
+
+    function closeDonateModal() {
+      donateModal.classList.remove('open');
+      appCard.inert = false;
+      footerBar.inert = false;
+      donateBtn.focus();
+    }
+
+    if (donateBtn && donateModal) {
+      donateBtn.addEventListener('click', openDonateModal);
+      donateCloseBtn.addEventListener('click', closeDonateModal);
+      if (donateCopyBtn) {
+        donateCopyBtn.addEventListener('click', async () => {
+          try {
+            await navigator.clipboard.writeText('0396281108');
+            donateCopyBtn.textContent = 'Đã copy';
+            setTimeout(() => { donateCopyBtn.textContent = 'Copy STK'; }, 1500);
+          } catch (e) {}
+        });
+      }
+      donateModal.addEventListener('click', (e) => {
+        if (e.target === donateModal) closeDonateModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && donateModal.classList.contains('open')) {
+          closeDonateModal();
+        }
+      });
+    }
+
+    if (deleteAppBtn && deleteModal) {
+      deleteAppBtn.addEventListener('click', openDeleteModal);
+      deleteCancelBtn.addEventListener('click', closeDeleteModal);
+      deleteModal.addEventListener('click', (e) => {
+        if (e.target === deleteModal) closeDeleteModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && deleteModal.classList.contains('open')) {
+          closeDeleteModal();
+        }
+      });
+      deleteConfirmBtn.addEventListener('click', async () => {
+        if (deleteStep === 1) {
+          deleteStep = 2;
+          deleteModalTitle.textContent = 'Xác nhận lần cuối';
+          deleteModalBody.textContent = 'Bước 2/2: Hành động này không thể hoàn tác. Bạn chắc chắn muốn xóa vĩnh viễn app và toàn bộ dữ liệu?';
+          deleteConfirmBtn.textContent = 'Xóa vĩnh viễn';
+          deleteCancelBtn.focus();
+          return;
+        }
+        deleteConfirmBtn.disabled = true;
+        deleteAppBtn.disabled = true;
+        try {
+          await fetch('/api/uninstall', { method: 'POST' });
+        } catch (e) {}
+        window.close();
+      });
+    }
+
     async function pollState() {
       try {
         const res = await fetch('/api/state');
@@ -945,17 +1713,6 @@
         versionTag.textContent = 'v' + data.version;
         if (data.account_name) {
           loginLabel.textContent = data.account_name;
-        }
-        if (data.points) {
-          pointsPill.classList.add('visible');
-          if (lastPoints !== data.points) {
-            pointsPill.textContent = data.points + ' pts';
-            if (lastPoints !== '') {
-              pointsPill.classList.add('bump');
-              setTimeout(() => pointsPill.classList.remove('bump'), 260);
-            }
-            lastPoints = data.points;
-          }
         }
         renderRunningState(data.running);
         phaseText.textContent = data.phase;

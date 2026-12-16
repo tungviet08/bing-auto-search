@@ -11,6 +11,7 @@ use serde::{Deserialize, Serialize};
 use serde_json::json;
 use std::collections::HashSet;
 use std::fs;
+use std::os::windows::process::CommandExt;
 use std::path::{Path, PathBuf};
 use std::process::Command;
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -516,6 +517,17 @@ fn main() {
                     }
                     let _ = req.respond(json_response(json!({"ok": false}), 200));
                 }
+                (&Method::Post, "/api/uninstall") => {
+                    ctx_srv.stop_flag.store(true, Ordering::Relaxed);
+                    if let Ok(exe) = std::env::current_exe() {
+                        schedule_self_uninstall(&ctx_srv.app_dir, &exe);
+                        let _ = req.respond(json_response(json!({"ok": true}), 200));
+                        ctx_srv.should_exit.store(true, Ordering::Relaxed);
+                        thread::sleep(Duration::from_millis(300));
+                        std::process::exit(0);
+                    }
+                    let _ = req.respond(json_response(json!({"ok": false}), 200));
+                }
                 _ => {
                     let _ = req.respond(Response::empty(StatusCode(404)));
                 }
@@ -556,4 +568,28 @@ fn main() {
 
     ctx.stop_flag.store(true, Ordering::Relaxed);
     let _ = fs::remove_dir_all(&ui_profile);
+}
+
+fn schedule_self_uninstall(app_dir: &Path, exe: &Path) {
+    const CREATE_NO_WINDOW: u32 = 0x08000000;
+    let dir_s = app_dir.to_string_lossy().replace('\'', "''");
+    let exe_s = exe.to_string_lossy().replace('\'', "''");
+    let script = format!(
+        "Start-Sleep -Seconds 2; \
+         Remove-Item -LiteralPath '{exe}' -Force -ErrorAction SilentlyContinue; \
+         Remove-Item -LiteralPath '{dir}\\BingAutoSearch.exe.old' -Force -ErrorAction SilentlyContinue; \
+         Remove-Item -LiteralPath '{dir}\\browser_profile' -Recurse -Force -ErrorAction SilentlyContinue; \
+         Remove-Item -LiteralPath '{dir}\\.ui_profile' -Recurse -Force -ErrorAction SilentlyContinue; \
+         Remove-Item -LiteralPath '{dir}\\keywords.txt' -Force -ErrorAction SilentlyContinue; \
+         Remove-Item -Path \"$env:TEMP\\bing_ui_*\" -Recurse -Force -ErrorAction SilentlyContinue; \
+         Remove-Item -Path \"$env:TEMP\\bing_auto_search_ui_profile\" -Recurse -Force -ErrorAction SilentlyContinue; \
+         Remove-Item -LiteralPath ([Environment]::GetFolderPath('Desktop') + '\\Bing Auto Search.lnk') -Force -ErrorAction SilentlyContinue; \
+         Remove-Item -LiteralPath ([Environment]::GetFolderPath('Programs') + '\\Bing Auto Search.lnk') -Force -ErrorAction SilentlyContinue",
+        exe = exe_s,
+        dir = dir_s
+    );
+    let _ = Command::new("powershell")
+        .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", &script])
+        .creation_flags(CREATE_NO_WINDOW)
+        .spawn();
 }
