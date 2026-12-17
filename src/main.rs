@@ -1,6 +1,7 @@
 #![windows_subsystem = "windows"]
 
 mod cdp;
+mod history;
 mod keywords;
 mod rewards;
 mod telemetry;
@@ -21,10 +22,12 @@ use std::time::{Duration, Instant};
 use tiny_http::{Header, Method, Response, Server, StatusCode};
 
 use cdp::{find_browser_exe, BrowserSession, CdpClient};
+use history::{load_history, local_date_string, parse_points_u64, record_points_with_today, DailyPointsEntry};
 use keywords::{generate_random_query, load_custom_keywords};
 use rewards::{
-    extract_account_name, extract_points_from_bing, extract_points_from_rewards, is_login_page,
-    run_rewards_tasks, REWARDS_DASHBOARD_URL,
+    extract_account_name, extract_points_from_bing, extract_points_from_rewards,
+    extract_today_points_from_rewards, is_login_page, run_rewards_tasks, REWARDS_DASHBOARD_URL,
+    REWARDS_EARN_URL,
 };
 use telemetry::{record_app_open_async, APP_VERSION};
 use updater::{download_and_apply_update, fetch_latest_update, UpdateInfo};
@@ -55,6 +58,7 @@ struct StateSnapshot {
     update: Option<UpdateDto>,
     account_name: String,
     points: String,
+    history: Vec<DailyPointsEntry>,
 }
 
 struct SharedState {
@@ -66,12 +70,14 @@ struct SharedState {
     update: Option<UpdateInfo>,
     account_name: String,
     points: String,
+    history: Vec<DailyPointsEntry>,
 }
 
 struct AppContext {
     app_dir: PathBuf,
     profile_dir: PathBuf,
     keywords_file: PathBuf,
+    history_file: PathBuf,
     state: Mutex<SharedState>,
     stop_flag: AtomicBool,
     should_exit: AtomicBool,
@@ -81,17 +87,20 @@ impl AppContext {
     fn new(app_dir: PathBuf) -> Arc<Self> {
         let profile_dir = app_dir.join("browser_profile");
         let keywords_file = app_dir.join("keywords.txt");
+        let history_file = app_dir.join("points_history.json");
         let cached_name = fs::read_to_string(profile_dir.join("account_name.txt"))
             .map(|s| s.trim().to_string())
             .unwrap_or_default();
         let cached_points = fs::read_to_string(profile_dir.join("points.txt"))
             .map(|s| s.trim().to_string())
             .unwrap_or_default();
+        let cached_history = load_history(&history_file);
 
         Arc::new(Self {
             app_dir,
             profile_dir,
             keywords_file,
+            history_file,
             state: Mutex::new(SharedState {
                 running: false,
                 phase: "Sẵn sàng".to_string(),
@@ -101,6 +110,7 @@ impl AppContext {
                 update: None,
                 account_name: cached_name,
                 points: cached_points,
+                history: cached_history,
             }),
             stop_flag: AtomicBool::new(false),
             should_exit: AtomicBool::new(false),
@@ -151,16 +161,31 @@ impl AppContext {
     }
 
     fn set_points(&self, pts: &str) {
+        self.set_points_with_today(pts, None);
+    }
+
+    fn set_points_with_today(&self, pts: &str, today_earned: Option<u64>) {
         let cleaned = pts.trim();
         if cleaned.is_empty() {
             return;
         }
+        let today = local_date_string();
+        let parsed = parse_points_u64(cleaned);
         {
-            let mut s = self.state.lock().unwrap();
-            if s.points == cleaned {
+            let s = self.state.lock().unwrap();
+            let has_today = s.history.first().map(|h| h.date == today).unwrap_or(false);
+            if s.points == cleaned && has_today && today_earned.is_none() {
                 return;
             }
+        }
+        let updated_history =
+            parsed.map(|val| record_points_with_today(&self.history_file, val, today_earned));
+        {
+            let mut s = self.state.lock().unwrap();
             s.points = cleaned.to_string();
+            if let Some(h) = updated_history {
+                s.history = h;
+            }
         }
         let _ = fs::create_dir_all(&self.profile_dir);
         let _ = fs::write(self.profile_dir.join("points.txt"), cleaned);
@@ -181,6 +206,7 @@ impl AppContext {
             }),
             account_name: s.account_name.clone(),
             points: s.points.clone(),
+            history: s.history.clone(),
         }
     }
 }
@@ -346,6 +372,14 @@ fn run_worker(ctx: Arc<AppContext>, mode: String, pc_count: usize, mobile_count:
             }
             ctx.log(format!("Đã xử lý xong {done_count} nhiệm vụ Rewards."));
         }
+        if !ctx.stop_flag.load(Ordering::Relaxed) {
+            ctx.set_status(Some("Đang cập nhật thống kê xu...".to_string()), None, None);
+            if let Ok((pts, today_pts)) = sync_earn_points(&ctx) {
+                if let Some(t) = today_pts {
+                    ctx.log(format!("Thống kê: {pts} pts (Hôm nay +{t} xu)"));
+                }
+            }
+        }
         Ok(())
     })();
 
@@ -412,6 +446,48 @@ fn run_login_worker(ctx: Arc<AppContext>) {
         ctx.log(format!("Lỗi: {err}"));
     } else {
         ctx.set_status(Some("Đã lưu tài khoản".to_string()), Some(100.0), Some(false));
+    }
+}
+
+fn sync_earn_points(ctx: &Arc<AppContext>) -> Result<(String, Option<u64>), String> {
+    let session = BrowserSession::launch(&ctx.profile_dir, false)?;
+    let (_id, mut client) = session.connect_first_page()?;
+    let _ = client.navigate(REWARDS_EARN_URL);
+    thread::sleep(Duration::from_secs(3));
+    let url = client.current_url();
+    if is_login_page(&url) {
+        return Err("Chưa đăng nhập tài khoản Microsoft.".to_string());
+    }
+    let name = extract_account_name(&mut client);
+    if !name.is_empty() {
+        ctx.set_account_name(&name);
+    }
+    let today_pts = extract_today_points_from_rewards(&mut client);
+    if let Some(pts) = extract_points_from_rewards(&mut client) {
+        ctx.set_points_with_today(&pts, today_pts);
+        Ok((pts, today_pts))
+    } else {
+        Err("Không đọc được số xu từ Microsoft Rewards.".to_string())
+    }
+}
+
+fn run_sync_points_worker(ctx: Arc<AppContext>) {
+    ctx.stop_flag.store(false, Ordering::Relaxed);
+    ctx.set_status(Some("Đang đồng bộ số xu...".to_string()), Some(30.0), Some(true));
+
+    match sync_earn_points(&ctx) {
+        Ok((pts, today_pts)) => {
+            if let Some(t) = today_pts {
+                ctx.log(format!("Đã đồng bộ xu: {pts} pts (Hôm nay +{t} xu)"));
+            } else {
+                ctx.log(format!("Đã đồng bộ xu hôm nay: {pts} pts"));
+            }
+            ctx.set_status(Some("Đã đồng bộ số xu".to_string()), Some(100.0), Some(false));
+        }
+        Err(err) => {
+            ctx.set_status(Some("Chưa đồng bộ được xu".to_string()), Some(0.0), Some(false));
+            ctx.log(format!("Đồng bộ xu: {err}"));
+        }
     }
 }
 
@@ -523,6 +599,16 @@ fn main() {
                     thread::spawn(move || run_login_worker(ctx_w));
                     let _ = req.respond(json_response(json!({"ok": true}), 200));
                 }
+                (&Method::Post, "/api/sync-points") => {
+                    let already = ctx_srv.state.lock().unwrap().running;
+                    if already {
+                        let _ = req.respond(json_response(json!({"ok": false}), 200));
+                        continue;
+                    }
+                    let ctx_w = Arc::clone(&ctx_srv);
+                    thread::spawn(move || run_sync_points_worker(ctx_w));
+                    let _ = req.respond(json_response(json!({"ok": true}), 200));
+                }
                 (&Method::Post, "/api/update") => {
                     let info = ctx_srv.state.lock().unwrap().update.clone();
                     if let (Some(u), Ok(exe)) = (info, std::env::current_exe()) {
@@ -599,6 +685,7 @@ fn schedule_self_uninstall(app_dir: &Path, exe: &Path) {
          Remove-Item -LiteralPath '{dir}\\browser_profile' -Recurse -Force -ErrorAction SilentlyContinue; \
          Remove-Item -LiteralPath '{dir}\\.ui_profile' -Recurse -Force -ErrorAction SilentlyContinue; \
          Remove-Item -LiteralPath '{dir}\\keywords.txt' -Force -ErrorAction SilentlyContinue; \
+         Remove-Item -LiteralPath '{dir}\\points_history.json' -Force -ErrorAction SilentlyContinue; \
          Remove-Item -Path \"$env:TEMP\\bing_ui_*\" -Recurse -Force -ErrorAction SilentlyContinue; \
          Remove-Item -Path \"$env:TEMP\\bing_auto_search_ui_profile\" -Recurse -Force -ErrorAction SilentlyContinue; \
          Remove-Item -LiteralPath ([Environment]::GetFolderPath('Desktop') + '\\Bing Auto Search.lnk') -Force -ErrorAction SilentlyContinue; \

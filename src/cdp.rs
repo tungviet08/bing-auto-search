@@ -34,6 +34,7 @@ pub struct CdpTarget {
     pub id: String,
     #[serde(rename = "type")]
     pub kind: String,
+    #[allow(dead_code)]
     pub url: String,
     #[serde(rename = "webSocketDebuggerUrl")]
     pub ws_url: Option<String>,

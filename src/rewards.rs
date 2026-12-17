@@ -67,6 +67,24 @@ pub fn extract_points_from_rewards(client: &mut CdpClient) -> Option<String> {
     val.ok().and_then(|v| v.as_str().map(str::trim).filter(|s| !s.is_empty()).map(String::from))
 }
 
+pub fn extract_today_points_from_rewards(client: &mut CdpClient) -> Option<u64> {
+    let val = client.eval(
+        r#"(() => {
+            const text = document.body ? (document.body.innerText || '') : '';
+            const m = text.match(/(?:Điểm hôm nay|Today'?s points)[\s\r\n]+([\d,.]+)/i);
+            if (m) {
+                const n = parseInt(m[1].replace(/[,.]/g, ''), 10);
+                if (!Number.isNaN(n)) return n;
+            }
+            return -1;
+        })()"#,
+    );
+    val.ok()
+        .and_then(|v| v.as_i64())
+        .filter(|&n| n >= 0)
+        .map(|n| n as u64)
+}
+
 pub fn extract_points_from_bing(client: &mut CdpClient) -> Option<String> {
     let val = client.eval(
         r#"(() => {
