@@ -442,7 +442,25 @@ fn main() {
         let ctx_upd = Arc::clone(&ctx);
         thread::spawn(move || {
             if let Some(info) = fetch_latest_update() {
-                ctx_upd.state.lock().unwrap().update = Some(info);
+                ctx_upd.state.lock().unwrap().update = Some(info.clone());
+                let is_running = ctx_upd.state.lock().unwrap().running;
+                if !is_running {
+                    if let Ok(exe) = std::env::current_exe() {
+                        ctx_upd.set_status(Some(format!("Đang tự cập nhật {}...", info.tag)), None, None);
+                        ctx_upd.log(format!("Phát hiện bản mới {}, đang tự động cập nhật...", info.tag));
+                        if download_and_apply_update(&info, &exe).is_ok() {
+                            let still_idle = !ctx_upd.state.lock().unwrap().running;
+                            if still_idle {
+                                ctx_upd.set_status(Some("Đang khởi động lại bản mới...".to_string()), Some(100.0), None);
+                                ctx_upd.should_exit.store(true, Ordering::Relaxed);
+                                thread::sleep(Duration::from_millis(900));
+                                std::process::exit(0);
+                            }
+                        } else {
+                            ctx_upd.set_status(Some("Sẵn sàng".to_string()), None, None);
+                        }
+                    }
+                }
             }
         });
     }

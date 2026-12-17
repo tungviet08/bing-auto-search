@@ -260,7 +260,7 @@
       --c-shadow-inset-bottom: rgba(215, 250, 255, .8);
       --c-radial-inner: #15d2ff;
       --c-radial-outer: #72faff;
-      --c-color: #fff;
+      --c-color: #0F172A;
       letter-spacing: 0.02em;
     }
 
@@ -320,7 +320,12 @@
       filter: blur(var(--blur, 8px));
       background: var(--background, transparent);
       transform: translate(var(--x, 0), var(--y, 0)) translateZ(0);
-      animation: var(--animation, none) var(--duration) var(--easing) infinite;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .uiverse-user-wrapper .uiverse-user-circle {
+        animation: var(--animation, none) var(--duration) var(--easing) infinite;
+      }
     }
 
     .uiverse-user-wrapper .uiverse-circle-1,
@@ -943,7 +948,7 @@
     }
 
     .uiverse-love-btn:active {
-      scale: 1.2;
+      scale: 0.96;
     }
 
     .uiverse-love-btn:hover,
@@ -989,7 +994,7 @@
     }
 
     .uiverse-love-btn svg {
-      color: #777;
+      color: #f43f5e;
       width: auto;
       height: 24px;
       transition-property: transform, color;
@@ -1041,7 +1046,7 @@
     }
 
     html[data-theme="dark"] .uiverse-love-btn svg {
-      color: #e2e8f0;
+      color: #fb7185;
     }
 
     /* From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/smart-emu-83
@@ -1216,15 +1221,41 @@
       color: #FFFFFF;
     }
 
-    .donate-info {
-      background: var(--glass-subtle);
+    .donate-qr-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 10px;
+      padding: 4px 0 2px;
+    }
+
+    .donate-qr-card {
+      background: #ffffff;
+      padding: 12px;
+      border-radius: 20px;
       border: 1px solid var(--glass-border);
-      border-radius: 14px;
-      padding: 12px 14px;
-      font-size: 13px;
-      line-height: 1.6;
-      user-select: text;
-      cursor: text;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.10), inset 0 1px 0 rgba(255, 255, 255, 0.9);
+      display: grid;
+      place-items: center;
+    }
+
+    html[data-theme="dark"] .donate-qr-card {
+      background: rgba(255, 255, 255, 0.96);
+      box-shadow: 0 14px 36px rgba(0, 0, 0, 0.45);
+    }
+
+    .donate-qr-svg {
+      width: 240px;
+      height: 240px;
+      display: block;
+      shape-rendering: crispEdges;
+    }
+
+    .donate-qr-caption {
+      font-size: 12.5px;
+      font-weight: 600;
+      letter-spacing: 0.02em;
+      color: var(--text);
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1344,10 +1375,10 @@
     <button class="uiverse-love-btn" id="donateBtn" type="button" style="--i:#a955ff;--j:#ea51ff;" title="Ủng hộ tác giả" aria-label="Mở thông tin donate">
       <span class="uiverse-love-icon">
         <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor" viewBox="0 0 16 16" aria-hidden="true">
-          <path d="m8 2.748-.717-.737C5.6.281 2.514.878 1.4 3.053c-.523 1.023-.641 2.5.314 4.385.92 1.815 2.834 3.989 6.286 6.357 3.452-2.368 5.365-4.542 6.286-6.357.955-1.886.838-3.362.314-4.385C13.486.878 10.4.28 8.717 2.01L8 2.748zM8 15C-7.333 4.868 3.279-3.04 7.824 1.143c.06.055.119.112.176.171a3.12 3.12 0 0 1 .176-.17C12.72-3.042 23.333 4.867 8 15z"></path>
+          <path fill-rule="evenodd" d="M8 1.314C12.438-3.248 23.534 4.735 8 15-7.534 4.736 3.562-3.248 8 1.314z"></path>
         </svg>
       </span>
-      <span class="uiverse-love-title">i love it</span>
+      <span class="uiverse-love-title">Donate</span>
     </button>
 
     <button class="uiverse-del-btn" id="deleteAppBtn" type="button" title="Xóa app và toàn bộ dữ liệu" aria-label="Xóa app và toàn bộ dữ liệu">
@@ -1358,14 +1389,12 @@
   <div class="modal-backdrop" id="donateModal" role="dialog" aria-modal="true" aria-labelledby="donateModalTitle">
     <div class="modal-card">
       <h2 class="modal-title" id="donateModalTitle">Ủng hộ tác giả</h2>
-      <p class="modal-body">Cảm ơn bạn đã sử dụng Bing Auto Search! Nếu thấy hữu ích, bạn có thể donate qua tài khoản bên dưới:</p>
-      <div class="donate-info" id="donateInfo">
-        <div><strong>Ngân hàng:</strong> MB Bank</div>
-        <div><strong>Số tài khoản:</strong> 0396281108</div>
-        <div><strong>Chủ tài khoản:</strong> NGUYỄN VIẾT TÙNG</div>
+      <p class="modal-body">Cảm ơn bạn đã sử dụng Bing Auto Search! Nếu thấy hữu ích, bạn có thể quét mã QR MoMo bên dưới để ủng hộ:</p>
+      <div class="donate-qr-wrap">
+        <div class="donate-qr-card"><svg class="donate-qr-svg" aria-label="Mã QR MoMo NGUYEN VIET TUNG" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h45v45H0z"/><path stroke="#111827" d="M2 2.5h7m1 0h4m1 0h3m1 0h2m2 0h1m1 0h3m6 0h1m1 0h7M2 3.5h1m5 0h1m3 0h2m3 0h2m3 0h1m1 0h1m2 0h2m1 0h1m2 0h1m2 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h4m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m2 0h1m4 0h2m4 0h1m3 0h2m2 0h1m1 0h2m2 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m3 0h6m1 0h1m1 0h2m2 0h5m1 0h4m1 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m1 0h2m1 0h2m1 0h2m1 0h4m1 0h1m1 0h1m3 0h1m5 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M13 9.5h1m2 0h1m3 0h2m3 0h1m6 0h1M2 10.5h1m1 0h1m3 0h2m1 0h3m3 0h2m1 0h1m2 0h6m1 0h4m3 0h1m2 0h1m1 0h1M6 11.5h1m2 0h2m1 0h4m1 0h2m2 0h5m1 0h1m6 0h1m3 0h1m2 0h2M2 12.5h7m4 0h2m1 0h3m1 0h4m1 0h1m2 0h3m1 0h4m3 0h2m1 0h1M2 13.5h1m3 0h2m1 0h1m2 0h1m2 0h1m3 0h1m3 0h1m2 0h2m2 0h1m4 0h2m4 0h2M2 14.5h1m1 0h1m3 0h7m1 0h1m2 0h1m2 0h6m3 0h1m1 0h1m2 0h2m1 0h2M2 15.5h1m2 0h3m3 0h1m1 0h8m1 0h1m6 0h2m1 0h1m1 0h1m1 0h2m1 0h1M4 16.5h1m1 0h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h2m1 0h2m2 0h2m1 0h5m2 0h2m1 0h3M3 17.5h1m1 0h3m5 0h1m1 0h1m1 0h1m2 0h3m1 0h1m2 0h1m11 0h1M5 18.5h1m2 0h3m1 0h1m2 0h1m2 0h1m4 0h1m1 0h4m1 0h3m1 0h1m4 0h4M4 19.5h1m6 0h3m2 0h2m1 0h4m3 0h1m3 0h1m1 0h4m4 0h1m1 0h1M2 20.5h5m1 0h1m4 0h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h5m4 0h4m1 0h2m1 0h1M2 21.5h1m1 0h2m1 0h1m2 0h2m1 0h1m1 0h1m1 0h3m1 0h1m2 0h3m3 0h1m3 0h3m1 0h2m1 0h1M2 22.5h1m1 0h2m2 0h2m2 0h2m1 0h1m2 0h2m1 0h4m1 0h2m2 0h1m1 0h3m2 0h1m2 0h3M3 23.5h2m1 0h2m2 0h1m1 0h1m1 0h3m8 0h1m4 0h1m1 0h1m2 0h1m1 0h1M3 24.5h1m1 0h1m1 0h2m1 0h3m3 0h2m1 0h2m2 0h3m1 0h9m5 0h2M2 25.5h2m1 0h3m3 0h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m1 0h1m2 0h1m8 0h2m1 0h1M3 26.5h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h1m2 0h1m2 0h4m1 0h1m2 0h2m1 0h1m2 0h1M2 27.5h2m1 0h2m2 0h1m1 0h3m1 0h1m2 0h1m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m1 0h2M2 28.5h2m1 0h2m1 0h3m1 0h2m4 0h3m2 0h5m1 0h2m1 0h1m1 0h5m3 0h1M3 29.5h3m1 0h1m8 0h2m3 0h1m6 0h1m5 0h5m2 0h1M3 30.5h3m2 0h2m2 0h1m1 0h1m2 0h11m1 0h5m2 0h1m1 0h2m1 0h1M3 31.5h1m1 0h3m1 0h3m1 0h3m3 0h2m7 0h5m1 0h2m6 0h1M2 32.5h4m2 0h1m3 0h1m3 0h2m1 0h4m1 0h2m1 0h1m1 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h1M4 33.5h4m1 0h4m3 0h1m3 0h1m6 0h2m2 0h1m1 0h1m3 0h1m1 0h1m2 0h1M2 34.5h2m1 0h2m1 0h5m1 0h2m3 0h1m1 0h3m1 0h2m1 0h13M10 35.5h1m3 0h1m1 0h2m3 0h6m4 0h1m2 0h1m3 0h3M2 36.5h7m1 0h1m1 0h4m2 0h5m2 0h10m1 0h1m1 0h2m1 0h1M2 37.5h1m5 0h1m3 0h2m4 0h1m1 0h2m3 0h1m2 0h1m1 0h1m2 0h2m3 0h1M2 38.5h1m1 0h3m1 0h1m3 0h2m4 0h4m1 0h8m3 0h5m1 0h1M2 39.5h1m1 0h3m1 0h1m2 0h3m1 0h1m1 0h1m1 0h2m2 0h1m3 0h2m1 0h2m1 0h2m4 0h2M2 40.5h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h2m3 0h2m1 0h3m1 0h2m1 0h2m1 0h1m1 0h2m1 0h3M2 41.5h1m5 0h1m8 0h4m1 0h1m2 0h2m1 0h1m6 0h2m2 0h1m1 0h1M2 42.5h7m1 0h2m2 0h6m2 0h1m2 0h1m3 0h1m1 0h3m1 0h1m2 0h5"/></svg></div>
+        <div class="donate-qr-caption">MoMo • NGUYEN VIET TUNG</div>
       </div>
       <div class="modal-actions">
-        <button class="modal-btn" id="donateCopyBtn" type="button">Copy STK</button>
         <button class="modal-btn" id="donateCloseBtn" type="button">Đóng</button>
       </div>
     </div>
@@ -1721,8 +1750,18 @@
         progressFill.style.width = pct + '%';
 
         if (data.update && data.update.tag) {
-          updateText.textContent = `Có bản mới ${data.update.tag}`;
+          if (data.phase && data.phase.startsWith('Đang tự cập nhật')) {
+            updateText.textContent = `Đang tự cập nhật ${data.update.tag}...`;
+            updateBtn.style.display = 'none';
+          } else {
+            updateText.textContent = `Có bản mới ${data.update.tag}`;
+            updateBtn.style.display = '';
+          }
           updateBanner.classList.add('visible');
+        }
+
+        if (data.phase === 'Đang khởi động lại bản mới...') {
+          window.close();
         }
 
         if (data.log_seq !== lastLogSeq) {
