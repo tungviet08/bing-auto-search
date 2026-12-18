@@ -10,15 +10,18 @@
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
-      --bg: #f4f4f2;
-      --glass: rgba(255, 255, 255, 0.56);
-      --glass-sheen: linear-gradient(165deg, rgba(255, 255, 255, 0.65) 0%, rgba(255, 255, 255, 0.14) 45%, rgba(255, 255, 255, 0.0) 100%);
-      --cursor-glow: rgba(255, 255, 255, 0.35);
-      --glass-subtle: rgba(255, 255, 255, 0.42);
-      --glass-pill: rgba(255, 255, 255, 0.78);
-      --glass-border: rgba(255, 255, 255, 0.72);
-      --glass-rim: rgba(255, 255, 255, 0.92);
-      --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.10);
+      --bg:
+        radial-gradient(at 15% 15%, rgba(186, 224, 255, 0.58) 0%, transparent 50%),
+        radial-gradient(at 85% 20%, rgba(216, 200, 255, 0.48) 0%, transparent 52%),
+        radial-gradient(at 50% 90%, rgba(167, 243, 208, 0.36) 0%, transparent 55%),
+        linear-gradient(145deg, #EDF2F7 0%, #E2E8F0 100%);
+      --glass: rgba(255, 255, 255, 0.44);
+      --glass-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.14) 42%, rgba(255, 255, 255, 0.0) 100%);
+      --glass-subtle: rgba(255, 255, 255, 0.38);
+      --glass-pill: rgba(255, 255, 255, 0.74);
+      --glass-border: rgba(255, 255, 255, 0.75);
+      --glass-rim: rgba(255, 255, 255, 0.96);
+      --glass-shadow: 0 28px 68px rgba(15, 23, 42, 0.12), 0 4px 16px rgba(15, 23, 42, 0.04);
       --text: #111827;
       --text-muted: #4B5563;
       --accent: #18181B;
@@ -28,20 +31,21 @@
       --danger-soft: rgba(220, 38, 38, 0.14);
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --spring: cubic-bezier(0.32, 1.28, 0.6, 1);
-      --mx: 50%;
-      --my: 20%;
     }
 
     html[data-theme="dark"] {
-      --bg: #0c0c0f;
-      --glass: rgba(18, 18, 22, 0.60);
-      --glass-sheen: linear-gradient(165deg, rgba(255, 255, 255, 0.12) 0%, rgba(255, 255, 255, 0.03) 40%, rgba(255, 255, 255, 0.0) 100%);
-      --cursor-glow: rgba(255, 255, 255, 0.09);
+      --bg:
+        radial-gradient(at 18% 18%, rgba(56, 189, 248, 0.18) 0%, transparent 48%),
+        radial-gradient(at 84% 22%, rgba(168, 85, 247, 0.16) 0%, transparent 50%),
+        radial-gradient(at 52% 88%, rgba(20, 184, 166, 0.14) 0%, transparent 52%),
+        linear-gradient(145deg, #070B14 0%, #0B101D 55%, #070910 100%);
+      --glass: rgba(20, 26, 38, 0.46);
+      --glass-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.03) 38%, rgba(255, 255, 255, 0.0) 100%);
       --glass-subtle: rgba(255, 255, 255, 0.07);
       --glass-pill: rgba(255, 255, 255, 0.16);
-      --glass-border: rgba(255, 255, 255, 0.15);
-      --glass-rim: rgba(255, 255, 255, 0.24);
-      --glass-shadow: 0 28px 70px rgba(0, 0, 0, 0.62);
+      --glass-border: rgba(255, 255, 255, 0.16);
+      --glass-rim: rgba(255, 255, 255, 0.28);
+      --glass-shadow: 0 32px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
       --text: #F4F4F5;
       --text-muted: #A1A1AA;
       --accent: #E4E4E7;
@@ -87,21 +91,28 @@
       min-height: 0;
       max-height: calc(100vh - clamp(84px, 12vh, 112px));
       background: var(--glass);
-      backdrop-filter: blur(40px) saturate(195%);
-      -webkit-backdrop-filter: blur(40px) saturate(195%);
+      backdrop-filter: blur(48px) saturate(210%);
+      -webkit-backdrop-filter: blur(48px) saturate(210%);
       border: 1px solid var(--glass-border);
       box-shadow:
         var(--glass-shadow),
-        inset 0 1px 0 0 var(--glass-rim),
-        inset 1px 0 0 0 rgba(255, 255, 255, 0.08);
+        inset 0 1.5px 0 0 var(--glass-rim),
+        inset 1px 0 0 0 rgba(255, 255, 255, 0.22),
+        inset 0 -1px 0 0 rgba(255, 255, 255, 0.08);
       border-radius: clamp(22px, 4vw, 32px);
       padding: clamp(16px, 3.5vw, 26px);
       display: flex;
       flex-direction: column;
       gap: clamp(12px, 2.2vh, 18px);
-      overflow: hidden;
+      overflow-x: hidden;
+      overflow-y: auto;
+      scrollbar-width: none;
       transition: background-color 350ms var(--ease), border-color 350ms var(--ease), box-shadow 350ms var(--ease);
       animation: appEnter 520ms var(--ease) both;
+    }
+
+    .app::-webkit-scrollbar {
+      display: none;
     }
 
     .app::before {
@@ -111,22 +122,6 @@
       background: var(--glass-sheen);
       pointer-events: none;
       border-radius: inherit;
-    }
-
-    /* Interactive cursor-tracking specular glass sheen */
-    .app::after {
-      content: "";
-      position: absolute;
-      inset: 0;
-      background: radial-gradient(240px circle at var(--mx) var(--my), var(--cursor-glow), transparent 72%);
-      opacity: 0;
-      pointer-events: none;
-      border-radius: inherit;
-      transition: opacity 320ms var(--ease);
-    }
-
-    .app:hover::after {
-      opacity: 1;
     }
 
     .app > * {
@@ -507,7 +502,7 @@
       transform: scale(0.95);
     }
 
-    /* Segmented Capsule (JkHuger style) */
+    /* Liquid Glass Segmented Capsule */
     .mode-block {
       display: flex;
       flex-direction: column;
@@ -518,25 +513,89 @@
       position: relative;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      background: rgba(89, 103, 120, 0.16);
-      border: none;
-      box-shadow: inset 2px 2px 0 0 rgba(0, 0, 0, 0.10);
+      background: var(--glass-subtle);
+      backdrop-filter: blur(20px) saturate(180%);
+      -webkit-backdrop-filter: blur(20px) saturate(180%);
+      border: 1px solid var(--glass-border);
+      box-shadow:
+        inset 0 1px 0 var(--glass-rim),
+        inset 0 -1px 2px rgba(0, 0, 0, 0.06);
       border-radius: 999px;
       padding: 4px;
+      touch-action: none;
+      user-select: none;
     }
 
     .seg-indicator {
       position: absolute;
+      z-index: 2;
       top: 4px;
       left: 4px;
       width: calc((100% - 8px) / 3);
       height: calc(100% - 8px);
-      background: #EEEEEE;
+      background: rgba(255, 255, 255, 0.10);
+      backdrop-filter: url(#segGlassRefract) saturate(185%);
+      -webkit-backdrop-filter: url(#segGlassRefract) saturate(185%);
       border-radius: 999px;
-      border: none;
-      box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.14);
-      transition: transform 400ms cubic-bezier(0.175, 0.885, 0.32, 1.275);
+      border: 1px solid rgba(255, 255, 255, 0.85);
+      box-shadow:
+        0 4px 14px rgba(0, 0, 0, 0.12),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+      transition-property: transform, box-shadow, filter;
+      transition-duration: 380ms;
+      transition-timing-function: var(--spring);
       pointer-events: none;
+    }
+
+    html[data-theme="dark"] .seg-indicator {
+      background: rgba(255, 255, 255, 0.10);
+      border-color: rgba(255, 255, 255, 0.28);
+      box-shadow:
+        0 4px 16px rgba(0, 0, 0, 0.35),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
+        inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+    }
+
+    /* Smooth Tab Stage */
+    .tab-stage {
+      position: relative;
+      width: 100%;
+      flex: 0 0 auto;
+      overflow: hidden;
+      will-change: height;
+      transition-property: height;
+      transition-duration: 440ms;
+      transition-timing-function: var(--ease);
+    }
+
+    .tab-panel {
+      position: absolute;
+      top: 0;
+      left: 0;
+      right: 0;
+      display: flex;
+      flex-direction: column;
+      gap: clamp(12px, 2.2vh, 18px);
+      width: 100%;
+      transition-property: opacity, transform;
+      transition-duration: 300ms;
+      transition-timing-function: var(--ease);
+    }
+
+    .tab-panel.is-hidden {
+      opacity: 0;
+      transform: scale(0.985) translateY(4px);
+      pointer-events: none;
+      visibility: hidden;
+    }
+
+    .segmented.dragging .seg-indicator {
+      transition-duration: 0ms;
+      filter: brightness(1.10);
+      box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.18),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.96);
     }
 
     .seg-btn {
@@ -544,7 +603,7 @@
       z-index: 1;
       border: none;
       background: transparent;
-      color: var(--text-muted);
+      color: #374151;
       font-family: inherit;
       font-size: 13px;
       font-weight: 700;
@@ -555,11 +614,20 @@
     }
 
     .seg-btn:hover {
-      color: #3290B1;
+      color: #09090B;
     }
 
     .seg-btn.active {
-      color: #596778;
+      color: #09090B;
+    }
+
+    html[data-theme="dark"] .seg-btn {
+      color: var(--text-muted);
+    }
+
+    html[data-theme="dark"] .seg-btn:hover,
+    html[data-theme="dark"] .seg-btn.active {
+      color: #FFFFFF;
     }
 
     .mode-hint {
@@ -927,15 +995,11 @@
 
     /* Stats View */
     .stats-view {
-      display: none;
+      display: flex;
       flex-direction: column;
       gap: 12px;
       min-height: 0;
       flex: 1 1 auto;
-    }
-
-    .stats-view.active {
-      display: flex;
     }
 
     .stats-summary {
@@ -1460,6 +1524,14 @@
   </style>
 </head>
 <body>
+  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
+    <defs>
+      <filter id="segGlassRefract" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
+        <feImage href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='60' viewBox='0 0 200 60'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='rgb(255,128,0)'/%3E%3Cstop offset='14%25' stop-color='rgb(148,128,0)'/%3E%3Cstop offset='26%25' stop-color='rgb(128,128,0)'/%3E%3Cstop offset='74%25' stop-color='rgb(128,128,0)'/%3E%3Cstop offset='86%25' stop-color='rgb(108,128,0)'/%3E%3Cstop offset='100%25' stop-color='rgb(0,128,0)'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='60' rx='30' fill='url(%23g)'/%3E%3C/svg%3E" preserveAspectRatio="none" result="disp"/>
+        <feDisplacementMap in="SourceGraphic" in2="disp" scale="16" xChannelSelector="R" yChannelSelector="G"/>
+      </filter>
+    </defs>
+  </svg>
   <main class="app" id="appCard">
     <header class="header">
       <div class="brand">
@@ -1516,76 +1588,80 @@
       <div class="mode-hint" id="modeHint">Chạy Search PC &amp; Mobile (bật/tắt từng mục bên dưới)</div>
     </div>
 
-    <div class="counts-grid">
-      <div class="field" id="pcField">
-        <div class="field-head">
-          <label for="pcCount">Search PC</label>
-          <label class="uiverse-switch" aria-label="Bật hoặc tắt Search PC">
-            <input type="checkbox" class="uiverse-switch-checkbox" id="pcToggle" checked />
-            <div class="uiverse-switch-slider"></div>
-          </label>
+    <div class="tab-stage" id="tabStage">
+      <div class="tab-panel" id="runPanel">
+        <div class="counts-grid">
+          <div class="field" id="pcField">
+            <div class="field-head">
+              <label for="pcCount">Search PC</label>
+              <label class="uiverse-switch" aria-label="Bật hoặc tắt Search PC">
+                <input type="checkbox" class="uiverse-switch-checkbox" id="pcToggle" checked />
+                <div class="uiverse-switch-slider"></div>
+              </label>
+            </div>
+            <div class="stepper">
+              <button class="step-btn" type="button" data-target="pcCount" data-delta="-1">−</button>
+              <input id="pcCount" type="number" min="1" max="200" value="33" />
+              <button class="step-btn" type="button" data-target="pcCount" data-delta="1">+</button>
+            </div>
+          </div>
+          <div class="field" id="mobileField">
+            <div class="field-head">
+              <label for="mobileCount">Search Mobile</label>
+              <label class="uiverse-switch" aria-label="Bật hoặc tắt Search Mobile">
+                <input type="checkbox" class="uiverse-switch-checkbox" id="mobileToggle" checked />
+                <div class="uiverse-switch-slider"></div>
+              </label>
+            </div>
+            <div class="stepper">
+              <button class="step-btn" type="button" data-target="mobileCount" data-delta="-1">−</button>
+              <input id="mobileCount" type="number" min="1" max="200" value="23" />
+              <button class="step-btn" type="button" data-target="mobileCount" data-delta="1">+</button>
+            </div>
+          </div>
         </div>
-        <div class="stepper">
-          <button class="step-btn" type="button" data-target="pcCount" data-delta="-1">−</button>
-          <input id="pcCount" type="number" min="1" max="200" value="33" />
-          <button class="step-btn" type="button" data-target="pcCount" data-delta="1">+</button>
-        </div>
+
+        <button class="uiverse-neu-btn" id="ctaBtn" type="button">
+          <span id="ctaText">Start</span>
+        </button>
+
+        <section class="status-box" id="statusBox">
+          <div class="progress-meta">
+            <span id="phaseText" aria-live="polite">Sẵn sàng</span>
+            <span id="percentText">0%</span>
+          </div>
+          <div class="progress-track">
+            <div class="progress-fill" id="progressFill"></div>
+          </div>
+          <div class="log-feed" id="logFeed" role="log" aria-live="polite" aria-relevant="additions">
+            <div class="log-line muted">Chọn chế độ rồi bấm Start.</div>
+          </div>
+        </section>
       </div>
-      <div class="field" id="mobileField">
-        <div class="field-head">
-          <label for="mobileCount">Search Mobile</label>
-          <label class="uiverse-switch" aria-label="Bật hoặc tắt Search Mobile">
-            <input type="checkbox" class="uiverse-switch-checkbox" id="mobileToggle" checked />
-            <div class="uiverse-switch-slider"></div>
-          </label>
+
+      <section class="tab-panel stats-view is-hidden" id="statsView" aria-label="Thống kê xu hàng ngày" aria-hidden="true">
+        <div class="stats-summary">
+          <div class="stats-tile">
+            <span class="stats-label">Hôm nay</span>
+            <span class="stats-value" id="statsTodayEarned">+0 xu</span>
+            <span class="stats-sub" id="statsTotalNow">Tổng: -- pts</span>
+          </div>
+          <div class="stats-tile">
+            <span class="stats-label">Trung bình / ngày</span>
+            <span class="stats-value" id="statsAvgEarned">0 xu</span>
+            <span class="stats-sub" id="statsDaysCount">0 ngày đã lưu</span>
+          </div>
         </div>
-        <div class="stepper">
-          <button class="step-btn" type="button" data-target="mobileCount" data-delta="-1">−</button>
-          <input id="mobileCount" type="number" min="1" max="200" value="23" />
-          <button class="step-btn" type="button" data-target="mobileCount" data-delta="1">+</button>
+        <div class="stats-chart" id="statsChart" aria-label="Biểu đồ xu 7 ngày gần nhất"></div>
+        <div class="stats-toolbar">
+          <span class="stats-label">Lịch sử theo ngày</span>
+          <button class="modal-btn" id="syncPointsBtn" type="button">Đồng bộ xu</button>
         </div>
-      </div>
+        <div class="stats-list" id="statsList">
+          <div class="log-line muted">Chưa có dữ liệu. Bấm Đồng bộ xu hoặc chạy Search để bắt đầu ghi nhận.</div>
+        </div>
+      </section>
     </div>
-
-    <button class="uiverse-neu-btn" id="ctaBtn" type="button">
-      <span id="ctaText">Start</span>
-    </button>
-
-    <section class="status-box" id="statusBox">
-      <div class="progress-meta">
-        <span id="phaseText" aria-live="polite">Sẵn sàng</span>
-        <span id="percentText">0%</span>
-      </div>
-      <div class="progress-track">
-        <div class="progress-fill" id="progressFill"></div>
-      </div>
-      <div class="log-feed" id="logFeed" role="log" aria-live="polite" aria-relevant="additions">
-        <div class="log-line muted">Chọn chế độ rồi bấm Start.</div>
-      </div>
-    </section>
-
-    <section class="stats-view" id="statsView" aria-label="Thống kê xu hàng ngày">
-      <div class="stats-summary">
-        <div class="stats-tile">
-          <span class="stats-label">Hôm nay</span>
-          <span class="stats-value" id="statsTodayEarned">+0 xu</span>
-          <span class="stats-sub" id="statsTotalNow">Tổng: -- pts</span>
-        </div>
-        <div class="stats-tile">
-          <span class="stats-label">Trung bình / ngày</span>
-          <span class="stats-value" id="statsAvgEarned">0 xu</span>
-          <span class="stats-sub" id="statsDaysCount">0 ngày đã lưu</span>
-        </div>
-      </div>
-      <div class="stats-chart" id="statsChart" aria-label="Biểu đồ xu 7 ngày gần nhất"></div>
-      <div class="stats-toolbar">
-        <span class="stats-label">Lịch sử theo ngày</span>
-        <button class="modal-btn" id="syncPointsBtn" type="button">Đồng bộ xu</button>
-      </div>
-      <div class="stats-list" id="statsList">
-        <div class="log-line muted">Chưa có dữ liệu. Bấm Đồng bộ xu hoặc chạy Search để bắt đầu ghi nhận.</div>
-      </div>
-    </section>
   </main>
 
   <footer class="footer-bar" id="footerBar">
@@ -1665,8 +1741,8 @@
       full: 'Chạy Search PC & Mobile + Daily Set / Earn / Quests',
       stats: 'Theo dõi số xu kiếm được mỗi ngày (lưu tự động trên máy)',
     };
-    const countsGrid = document.querySelector('.counts-grid');
-    const statusBox = document.getElementById('statusBox');
+    const tabStage = document.getElementById('tabStage');
+    const runPanel = document.getElementById('runPanel');
     const statsView = document.getElementById('statsView');
     const statsTodayEarned = document.getElementById('statsTodayEarned');
     const statsTotalNow = document.getElementById('statsTotalNow');
@@ -1704,13 +1780,6 @@
       mobileEnabled = mobileToggle.checked;
       localStorage.setItem('bing_ui_mobile_on', String(mobileEnabled));
       renderToggles();
-    });
-
-    // Subtle cursor-tracking specular glass light
-    appCard.addEventListener('pointermove', (e) => {
-      const rect = appCard.getBoundingClientRect();
-      appCard.style.setProperty('--mx', `${e.clientX - rect.left}px`);
-      appCard.style.setProperty('--my', `${e.clientY - rect.top}px`);
     });
 
     const themeSwitch = document.getElementById('themeSwitch');
@@ -1751,14 +1820,45 @@
       }, 140);
 
       const isStats = mode === 'stats';
-      if (countsGrid) countsGrid.style.display = isStats ? 'none' : '';
-      if (ctaBtn) ctaBtn.style.display = isStats ? 'none' : '';
-      if (statusBox) statusBox.style.display = isStats ? 'none' : '';
-      if (statsView) statsView.classList.toggle('active', isStats);
+      if (tabStage && runPanel && statsView) {
+        runPanel.classList.toggle('is-hidden', isStats);
+        runPanel.setAttribute('aria-hidden', String(isStats));
+        statsView.classList.toggle('is-hidden', !isStats);
+        statsView.setAttribute('aria-hidden', String(!isStats));
+        syncStageHeight(isStats ? statsView : runPanel);
+      }
     }
 
+    function syncStageHeight(panel) {
+      if (!tabStage || !panel) return;
+      tabStage.style.height = `${panel.offsetHeight}px`;
+    }
+
+    if (tabStage && runPanel && statsView) {
+      syncStageHeight(runPanel);
+      if (typeof ResizeObserver !== 'undefined') {
+        const ro = new ResizeObserver(() => {
+          syncStageHeight(currentMode === 'stats' ? statsView : runPanel);
+        });
+        ro.observe(runPanel);
+        ro.observe(statsView);
+      }
+      window.addEventListener('resize', () => {
+        syncStageHeight(currentMode === 'stats' ? statsView : runPanel);
+      });
+    }
+
+    const segmentedBar = document.querySelector('.segmented');
+    let segDidDrag = false;
+
     segButtons.forEach((btn, idx) => {
-      btn.addEventListener('click', () => selectMode(btn.dataset.mode));
+      btn.addEventListener('click', () => {
+        if (segDidDrag) {
+          segDidDrag = false;
+          return;
+        }
+        selectMode(btn.dataset.mode);
+      });
       btn.addEventListener('keydown', (e) => {
         if (e.key === 'ArrowRight' || e.key === 'ArrowLeft') {
           e.preventDefault();
@@ -1771,6 +1871,62 @@
         }
       });
     });
+
+    if (segmentedBar) {
+      let dragging = false;
+      let startX = 0;
+      let startOffset = 0;
+      let slotW = 1;
+      let maxOffset = 0;
+      let targetIdx = 0;
+
+      segmentedBar.addEventListener('pointerdown', (e) => {
+        if (isRunning || e.button !== 0) return;
+        const rect = segmentedBar.getBoundingClientRect();
+        slotW = Math.max(1, (rect.width - 8) / segButtons.length);
+        maxOffset = slotW * (segButtons.length - 1);
+        const curBtn = segButtons.find(b => b.dataset.mode === currentMode) || segButtons[0];
+        const curIdx = Number(curBtn.dataset.index || 0);
+        startX = e.clientX;
+        startOffset = curIdx * slotW;
+        targetIdx = curIdx;
+        dragging = true;
+        segDidDrag = false;
+      });
+
+      segmentedBar.addEventListener('pointermove', (e) => {
+        if (!dragging) return;
+        const dx = e.clientX - startX;
+        if (!segDidDrag && Math.abs(dx) > 5) {
+          segDidDrag = true;
+          segmentedBar.classList.add('dragging');
+          try { segmentedBar.setPointerCapture(e.pointerId); } catch (_) {}
+        }
+        if (!segDidDrag) return;
+        const x = Math.max(0, Math.min(maxOffset, startOffset + dx));
+        segIndicator.style.transform = `translateX(${x}px) scale(1.04)`;
+        targetIdx = Math.max(0, Math.min(segButtons.length - 1, Math.round(x / slotW)));
+        segButtons.forEach((b, i) => b.classList.toggle('active', i === targetIdx));
+      });
+
+      const finishDrag = () => {
+        if (!dragging) return;
+        dragging = false;
+        segmentedBar.classList.remove('dragging');
+        if (segDidDrag) {
+          const nextMode = segButtons[targetIdx]?.dataset.mode || currentMode;
+          if (nextMode === currentMode) {
+            segIndicator.style.transform = `translateX(${targetIdx * 100}%)`;
+          } else {
+            selectMode(nextMode);
+          }
+          setTimeout(() => { segDidDrag = false; }, 0);
+        }
+      };
+
+      segmentedBar.addEventListener('pointerup', finishDrag);
+      segmentedBar.addEventListener('pointercancel', finishDrag);
+    }
 
     document.querySelectorAll('.step-btn').forEach(btn => {
       btn.addEventListener('click', () => {

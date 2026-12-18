@@ -88,9 +88,9 @@ pub fn extract_today_points_from_rewards(client: &mut CdpClient) -> Option<u64> 
 pub fn extract_points_from_bing(client: &mut CdpClient) -> Option<String> {
     let val = client.eval(
         r#"(() => {
-            const el = document.querySelector('#id_rc, #rh_meter, .points_text');
+            const el = document.querySelector('#id_rc, #rh_meter, .points_text, #id_rh, .b_id_rc');
             if (!el) return '';
-            const txt = (el.innerText || el.textContent || '').trim();
+            const txt = (el.innerText || el.textContent || el.getAttribute('aria-label') || '').trim();
             const m = txt.match(/[\d,.]+/);
             return m ? m[0] : '';
         })()"#,

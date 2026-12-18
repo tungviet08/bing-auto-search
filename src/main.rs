@@ -23,7 +23,10 @@ use tiny_http::{Header, Method, Response, Server, StatusCode};
 
 use cdp::{find_browser_exe, BrowserSession, CdpClient};
 use history::{load_history, local_date_string, parse_points_u64, record_points_with_today, DailyPointsEntry};
-use keywords::{generate_random_query, load_custom_keywords};
+use keywords::{
+    fetch_daily_trending_keywords, generate_random_query, load_custom_keywords,
+    load_used_keywords, save_used_keywords,
+};
 use rewards::{
     extract_account_name, extract_points_from_bing, extract_points_from_rewards,
     extract_today_points_from_rewards, is_login_page, run_rewards_tasks, REWARDS_DASHBOARD_URL,
@@ -255,6 +258,7 @@ fn run_search_phase(
     mobile: bool,
     count: usize,
     custom_keywords: &[String],
+    trending_keywords: &[String],
     used_queries: &mut HashSet<String>,
     completed_steps: &mut usize,
     total_steps: usize,
@@ -277,7 +281,7 @@ fn run_search_phase(
         if ctx.stop_flag.load(Ordering::Relaxed) {
             break;
         }
-        let query = generate_random_query(custom_keywords, used_queries);
+        let query = generate_random_query(custom_keywords, trending_keywords, used_queries);
         if let Err(err) = perform_bing_search(&mut client, &query, &ctx.stop_flag) {
             ctx.log(format!("Lỗi ở lượt {idx} ({err}), tải lại Bing..."));
             let _ = client.navigate(BING_URL);
@@ -314,7 +318,18 @@ fn run_search_phase(
 fn run_worker(ctx: Arc<AppContext>, mode: String, pc_count: usize, mobile_count: usize) {
     ctx.stop_flag.store(false, Ordering::Relaxed);
     let custom_keywords = load_custom_keywords(&ctx.keywords_file);
-    let mut used_queries = HashSet::new();
+    let used_file = ctx.app_dir.join("used_keywords.txt");
+    let mut used_queries = load_used_keywords(&used_file);
+    let trending_keywords = if (mode == "search" || mode == "full") && (pc_count + mobile_count) > 0 {
+        ctx.log("Đang tải từ khóa xu hướng hôm nay...");
+        let t = fetch_daily_trending_keywords();
+        if !t.is_empty() {
+            ctx.log(format!("Đã tải {} từ khóa mới theo xu hướng hôm nay.", t.len()));
+        }
+        t
+    } else {
+        Vec::new()
+    };
 
     let mut total_steps = 0usize;
     if mode == "search" || mode == "full" {
@@ -338,10 +353,20 @@ fn run_worker(ctx: Arc<AppContext>, mode: String, pc_count: usize, mobile_count:
                 false,
                 pc_count,
                 &custom_keywords,
+                &trending_keywords,
                 &mut used_queries,
                 &mut completed_steps,
                 total_steps,
             )?;
+            if mobile_count > 0 && !ctx.stop_flag.load(Ordering::Relaxed) {
+                if let Ok((pts, today_pts)) = sync_earn_points(&ctx) {
+                    if let Some(t) = today_pts {
+                        ctx.log(format!("Cập nhật xu sau Search PC: {pts} pts (Hôm nay +{t} xu)"));
+                    } else {
+                        ctx.log(format!("Cập nhật xu sau Search PC: {pts} pts"));
+                    }
+                }
+            }
         }
 
         if (mode == "search" || mode == "full") && mobile_count > 0 && !ctx.stop_flag.load(Ordering::Relaxed) {
@@ -350,10 +375,20 @@ fn run_worker(ctx: Arc<AppContext>, mode: String, pc_count: usize, mobile_count:
                 true,
                 mobile_count,
                 &custom_keywords,
+                &trending_keywords,
                 &mut used_queries,
                 &mut completed_steps,
                 total_steps,
             )?;
+            if mobile_count > 0 && !ctx.stop_flag.load(Ordering::Relaxed) {
+                if let Ok((pts, today_pts)) = sync_earn_points(&ctx) {
+                    if let Some(t) = today_pts {
+                        ctx.log(format!("Cập nhật xu sau Search PC: {pts} pts (Hôm nay +{t} xu)"));
+                    } else {
+                        ctx.log(format!("Cập nhật xu sau Search PC: {pts} pts"));
+                    }
+                }
+            }
         }
 
         if mode == "full" && !ctx.stop_flag.load(Ordering::Relaxed) {
@@ -372,14 +407,19 @@ fn run_worker(ctx: Arc<AppContext>, mode: String, pc_count: usize, mobile_count:
             }
             ctx.log(format!("Đã xử lý xong {done_count} nhiệm vụ Rewards."));
         }
-        if !ctx.stop_flag.load(Ordering::Relaxed) {
+        if ctx.stop_flag.load(Ordering::Relaxed) {
+            ctx.set_status(Some("Đang dừng & cập nhật xu...".to_string()), None, None);
+        } else {
             ctx.set_status(Some("Đang cập nhật thống kê xu...".to_string()), None, None);
-            if let Ok((pts, today_pts)) = sync_earn_points(&ctx) {
-                if let Some(t) = today_pts {
-                    ctx.log(format!("Thống kê: {pts} pts (Hôm nay +{t} xu)"));
-                }
+        }
+        if let Ok((pts, today_pts)) = sync_earn_points(&ctx) {
+            if let Some(t) = today_pts {
+                ctx.log(format!("Thống kê: {pts} pts (Hôm nay +{t} xu)"));
+            } else {
+                ctx.log(format!("Thống kê: {pts} pts"));
             }
         }
+        save_used_keywords(&used_file, &used_queries);
         Ok(())
     })();
 
@@ -685,6 +725,7 @@ fn schedule_self_uninstall(app_dir: &Path, exe: &Path) {
          Remove-Item -LiteralPath '{dir}\\browser_profile' -Recurse -Force -ErrorAction SilentlyContinue; \
          Remove-Item -LiteralPath '{dir}\\.ui_profile' -Recurse -Force -ErrorAction SilentlyContinue; \
          Remove-Item -LiteralPath '{dir}\\keywords.txt' -Force -ErrorAction SilentlyContinue; \
+         Remove-Item -LiteralPath '{dir}\\used_keywords.txt' -Force -ErrorAction SilentlyContinue; \
          Remove-Item -LiteralPath '{dir}\\points_history.json' -Force -ErrorAction SilentlyContinue; \
          Remove-Item -Path \"$env:TEMP\\bing_ui_*\" -Recurse -Force -ErrorAction SilentlyContinue; \
          Remove-Item -Path \"$env:TEMP\\bing_auto_search_ui_profile\" -Recurse -Force -ErrorAction SilentlyContinue; \
