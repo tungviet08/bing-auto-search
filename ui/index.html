@@ -5,11 +5,9 @@
   <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bing Auto Search</title>
-  <link rel="preconnect" href="https://fonts.googleapis.com" />
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
   <style>
     :root {
+      color-scheme: light;
       --bg:
         radial-gradient(at 15% 15%, rgba(186, 224, 255, 0.58) 0%, transparent 50%),
         radial-gradient(at 85% 20%, rgba(216, 200, 255, 0.48) 0%, transparent 52%),
@@ -34,6 +32,7 @@
     }
 
     html[data-theme="dark"] {
+      color-scheme: dark;
       --bg:
         radial-gradient(at 18% 18%, rgba(56, 189, 248, 0.18) 0%, transparent 48%),
         radial-gradient(at 84% 22%, rgba(168, 85, 247, 0.16) 0%, transparent 50%),
@@ -197,7 +196,13 @@
     .step-btn:focus-visible,
     .update-btn:focus-visible,
     .uiverse-neu-btn:focus-visible,
-    .uiverse-user-btn:focus-visible {
+    .uiverse-user-btn:focus-visible,
+    .settings-btn:focus-visible,
+    .speed-pill:focus-visible,
+    .settings-input:focus-visible,
+    .settings-select:focus-visible,
+    .settings-textarea:focus-visible,
+    .modal-btn:focus-visible {
       outline: 2px solid var(--accent-2);
       outline-offset: 2px;
     }
@@ -394,24 +399,38 @@
        MIT License, Copyright (c) Creatlydev (Samir Yangua Ruiz) */
     .uiverse-theme-toggle {
       position: relative;
-      background-color: #fff;
-      color: #334155;
-      width: 34px;
-      height: 34px;
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(10px) saturate(1.55) brightness(1.06);
+      -webkit-backdrop-filter: blur(10px) saturate(1.55) brightness(1.06);
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      color: var(--text);
+      width: 36px;
+      height: 36px;
       border-radius: 50%;
       display: grid;
       place-items: center;
       cursor: pointer;
-      box-shadow: 0 0 24px 6px rgba(0, 0, 0, 0.10);
+      box-shadow:
+        0 4px 12px rgba(15, 23, 42, 0.07),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
       line-height: 1;
       flex-shrink: 0;
-      transition: background-color 240ms var(--ease), color 240ms var(--ease);
+      overflow: hidden;
+      transition: transform 200ms var(--spring), border-color 200ms var(--ease), color 240ms var(--ease);
+    }
+
+    .uiverse-theme-toggle:hover {
+      transform: scale(1.07);
+      border-color: rgba(255, 255, 255, 0.98);
     }
 
     html[data-theme="dark"] .uiverse-theme-toggle {
-      background-color: rgb(20, 20, 20);
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.25);
       color: #e2e8f0;
-      box-shadow: 0 0 24px 6px rgba(0, 0, 0, 0.35);
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38);
     }
 
     .uiverse-theme-toggle::after {
@@ -533,27 +552,28 @@
       left: 4px;
       width: calc((100% - 8px) / 3);
       height: calc(100% - 8px);
-      background: rgba(255, 255, 255, 0.10);
-      backdrop-filter: url(#segGlassRefract) saturate(185%);
-      -webkit-backdrop-filter: url(#segGlassRefract) saturate(185%);
+      background: rgba(255, 255, 255, 0.52);
+      backdrop-filter: blur(12px) saturate(1.6) brightness(1.06);
+      -webkit-backdrop-filter: blur(12px) saturate(1.6) brightness(1.06);
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.92);
       box-shadow:
-        0 4px 14px rgba(0, 0, 0, 0.12),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.92),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.05);
+        0 4px 16px rgba(15, 23, 42, 0.07),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
+        inset 0 -1px 0 rgba(15, 23, 42, 0.04);
       transition-property: transform, box-shadow, filter;
       transition-duration: 380ms;
       transition-timing-function: var(--spring);
       pointer-events: none;
+      overflow: hidden;
     }
 
     html[data-theme="dark"] .seg-indicator {
-      background: rgba(255, 255, 255, 0.10);
+      background: rgba(255, 255, 255, 0.12);
       border-color: rgba(255, 255, 255, 0.28);
       box-shadow:
-        0 4px 16px rgba(0, 0, 0, 0.35),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
+        0 12px 40px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.45),
         inset 0 -1px 0 rgba(0, 0, 0, 0.25);
     }
 
@@ -761,29 +781,41 @@
       border-color: var(--accent-2);
     }
 
-    /* From Uiverse.io by JkHuger - https://uiverse.io/JkHuger/tough-skunk-14
-       MIT License, Copyright (c) JkHuger (JkHuger) */
+    /* Liquid Glass Stepper Buttons */
     .step-btn {
       position: relative;
       width: 32px;
       height: 32px;
       border-radius: 100%;
-      border: none;
-      background: #EEEEEE;
-      color: #596778;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(10px) saturate(1.55) brightness(1.06);
+      -webkit-backdrop-filter: blur(10px) saturate(1.55) brightness(1.06);
+      color: var(--text);
       font-size: 17px;
       font-weight: 700;
-      line-height: 32px;
+      line-height: 30px;
       text-align: center;
       cursor: pointer;
       display: grid;
       place-items: center;
-      box-shadow: 3px 3px 0 0 rgba(0, 0, 0, 0.14);
+      box-shadow:
+        0 3px 10px rgba(15, 23, 42, 0.06),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
       transform: translate3d(0, 0, 0);
+      overflow: hidden;
       transition:
-        transform 400ms cubic-bezier(0.175, 0.885, 0.32, 1.275),
-        background-color 200ms ease-out,
-        color 200ms ease-out;
+        transform 360ms var(--spring),
+        box-shadow 200ms var(--ease),
+        border-color 200ms var(--ease);
+    }
+
+    html[data-theme="dark"] .step-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow:
+        0 8px 22px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38);
     }
 
     .step-btn::after {
@@ -793,15 +825,14 @@
     }
 
     .step-btn:hover {
-      background: #EEEEEE;
-      color: #3290B1;
-      transform: scale(1.18) translate3d(0, 0, 0);
+      border-color: rgba(255, 255, 255, 0.85);
+      transform: scale(1.14) translate3d(0, 0, 0);
     }
 
     .step-btn:active {
       transition-timing-function: linear;
-      transition-duration: 150ms;
-      transform: scale(0.96) translate3d(0, 0, 0);
+      transition-duration: 140ms;
+      transform: scale(0.95) translate3d(0, 0, 0);
     }
 
     .stepper input {
@@ -1188,20 +1219,24 @@
     /* From Uiverse.io by htwarriors108 - https://uiverse.io/htwarriors108/tender-cobra-44
        MIT License, Copyright (c) htwarriors108 (HT WARRIORS) */
     .uiverse-love-btn {
-      background-color: #fff;
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(12px) saturate(1.6) brightness(1.06);
+      -webkit-backdrop-filter: blur(12px) saturate(1.6) brightness(1.06);
       position: relative;
       list-style: none;
       width: 50px;
       height: 50px;
       border-radius: 50px;
       cursor: pointer;
-      box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.1);
+      box-shadow:
+        0 6px 20px rgba(15, 23, 42, 0.08),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
       display: flex;
       align-items: center;
       justify-content: center;
       transition-property: width, box-shadow, transform;
       transition-duration: 0.5s;
-      border: none;
+      border: 1px solid rgba(255, 255, 255, 0.94);
     }
 
     .uiverse-love-btn:active {
@@ -1298,30 +1333,36 @@
     }
 
     html[data-theme="dark"] .uiverse-love-btn {
-      background-color: rgb(20, 20, 20);
-      box-shadow: 0px 10px 25px rgba(0, 0, 0, 0.35);
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow:
+        0 12px 36px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
     html[data-theme="dark"] .uiverse-love-btn svg {
       color: #fb7185;
     }
 
-    /* From Uiverse.io by vinodjangid07 - https://uiverse.io/vinodjangid07/smart-emu-83
-       MIT License, Copyright (c) vinodjangid07 (Vinod Jangid) */
+    /* Liquid Glass Delete Button */
     .uiverse-del-btn {
       position: relative;
       width: 50px;
       height: 50px;
       border-radius: 50%;
-      background-color: #ffffff;
-      border: none;
+      background: rgba(255, 255, 255, 0.62);
+      backdrop-filter: blur(12px) saturate(1.6) brightness(1.06);
+      -webkit-backdrop-filter: blur(12px) saturate(1.6) brightness(1.06);
+      border: 1px solid rgba(255, 255, 255, 0.94);
       font-weight: 600;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0px 8px 20px rgba(0, 0, 0, 0.10);
+      box-shadow:
+        0 6px 20px rgba(15, 23, 42, 0.08),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
       cursor: pointer;
-      transition-property: width, border-radius, background-color;
+      transition-property: width, border-radius, background-color, border-color;
       transition-duration: .3s;
       overflow: hidden;
     }
@@ -1333,7 +1374,7 @@
     }
 
     .uiverse-del-svg path {
-      fill: #334155;
+      fill: #1f2937;
       transition: fill .3s;
     }
 
@@ -1341,6 +1382,7 @@
     .uiverse-del-btn:focus-visible {
       width: 140px;
       border-radius: 50px;
+      border-color: transparent;
       background-color: rgb(255, 69, 69);
       align-items: center;
     }
@@ -1351,8 +1393,11 @@
     }
 
     html[data-theme="dark"] .uiverse-del-btn {
-      background-color: rgb(20, 20, 20);
-      box-shadow: 0px 0px 20px rgba(0, 0, 0, 0.25);
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow:
+        0 12px 36px rgba(0, 0, 0, 0.4),
+        inset 0 1px 0 rgba(255, 255, 255, 0.35);
     }
 
     html[data-theme="dark"] .uiverse-del-btn .uiverse-del-svg path {
@@ -1515,6 +1560,435 @@
       color: var(--text);
     }
 
+    /* Settings Button & Modal Controls */
+    .settings-btn {
+      position: relative;
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      border: 1px solid rgba(255, 255, 255, 0.92);
+      background: rgba(255, 255, 255, 0.58);
+      backdrop-filter: blur(10px) saturate(1.55) brightness(1.06);
+      -webkit-backdrop-filter: blur(10px) saturate(1.55) brightness(1.06);
+      box-shadow:
+        0 4px 12px rgba(15, 23, 42, 0.07),
+        inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+      color: var(--text);
+      display: grid;
+      place-items: center;
+      cursor: pointer;
+      overflow: hidden;
+      transition: transform 200ms var(--spring), border-color 200ms var(--ease);
+    }
+
+    html[data-theme="dark"] .settings-btn {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: rgba(255, 255, 255, 0.25);
+      box-shadow:
+        0 8px 24px rgba(0, 0, 0, 0.35),
+        inset 0 1px 0 rgba(255, 255, 255, 0.38);
+    }
+
+    .settings-btn:hover {
+      transform: scale(1.07);
+      border-color: rgba(255, 255, 255, 0.85);
+    }
+
+    .settings-btn:active {
+      transform: scale(0.95);
+    }
+
+    .settings-btn svg {
+      transition: transform 360ms var(--ease);
+    }
+
+    .settings-btn:hover svg {
+      transform: rotate(35deg);
+    }
+
+    .settings-card {
+      width: 100%;
+      max-width: min(92vw, 520px);
+      max-height: calc(100vh - clamp(24px, 6vh, 48px));
+      padding: clamp(14px, 3vw, 20px);
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      scrollbar-width: none;
+      -ms-overflow-style: none;
+      gap: clamp(8px, 1.8vh, 12px);
+    }
+
+    .settings-card::-webkit-scrollbar {
+      display: none;
+    }
+
+    .settings-section {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 16px;
+      background: var(--glass-subtle);
+      border: 1px solid var(--glass-border);
+    }
+
+    .settings-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .settings-label {
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .settings-sub {
+      font-size: 11px;
+      color: var(--text-muted);
+    }
+
+    /* Aceternity UI Notch selector */
+    .notch-wrap {
+      position: relative;
+      height: 36px;
+      width: 100%;
+    }
+
+    .notch-wrap.notch-align-right {
+      width: auto;
+      min-width: 150px;
+    }
+
+    .notch-shell {
+      position: absolute;
+      top: 0;
+      left: 0;
+      z-index: 10;
+      display: inline-flex;
+      flex-direction: column;
+      overflow: hidden;
+      max-width: min(100%, 320px);
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.78);
+      border: 1px solid rgba(255, 255, 255, 0.94);
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+      backdrop-filter: blur(26px) saturate(170%);
+      -webkit-backdrop-filter: blur(26px) saturate(170%);
+      transition: width 280ms var(--spring), height 280ms var(--spring), box-shadow 220ms var(--ease);
+    }
+
+    .notch-wrap.notch-align-right .notch-shell {
+      left: auto;
+      right: 0;
+      max-width: min(82vw, 320px);
+    }
+
+    .notch-shell.is-open {
+      z-index: 50;
+      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+    }
+
+    html[data-theme="dark"] .notch-shell {
+      background: rgba(22, 28, 42, 0.84);
+      border-color: rgba(255, 255, 255, 0.18);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+    }
+
+    html[data-theme="dark"] .notch-shell.is-open {
+      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+    }
+
+    .notch-triggers {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      padding: 3px;
+      width: max-content;
+    }
+
+    .notch-trigger {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      height: 28px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      white-space: nowrap;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease), color 160ms var(--ease);
+    }
+
+    .notch-trigger:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text);
+    }
+
+    html[data-theme="dark"] .notch-trigger:hover {
+      background: rgba(255, 255, 255, 0.09);
+      color: #ffffff;
+    }
+
+    .notch-trigger:focus-visible,
+    .notch-option:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
+    }
+
+    .notch-trigger-label {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .notch-trigger-val {
+      color: var(--text-muted);
+      font-weight: 500;
+    }
+
+    .notch-divider {
+      width: 1px;
+      height: 16px;
+      margin: 0 2px;
+      flex-shrink: 0;
+      background-image: repeating-linear-gradient(180deg, rgba(15, 23, 42, 0.25) 0px, rgba(15, 23, 42, 0.25) 1px, transparent 1px, transparent 5px);
+      background-size: 1px 4px;
+      background-repeat: repeat-y;
+    }
+
+    html[data-theme="dark"] .notch-divider {
+      background-image: repeating-linear-gradient(180deg, rgba(255, 255, 255, 0.35) 0px, rgba(255, 255, 255, 0.35) 1px, transparent 1px, transparent 5px);
+    }
+
+    .notch-panel {
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding: 6px;
+      min-width: 168px;
+    }
+
+    .notch-panel.is-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(76px, 1fr));
+      gap: 4px;
+      min-width: 176px;
+    }
+
+    .notch-option {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      width: 100%;
+      padding: 7px 10px;
+      border-radius: 9px;
+      border: none;
+      background: transparent;
+      color: var(--text-muted);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 500;
+      text-align: left;
+      white-space: nowrap;
+      cursor: pointer;
+      opacity: 0;
+      animation: notchOptionIn 240ms var(--spring) forwards;
+      transition: background-color 150ms var(--ease), color 150ms var(--ease);
+    }
+
+    .notch-option:hover {
+      background: rgba(15, 23, 42, 0.06);
+      color: var(--text);
+    }
+
+    html[data-theme="dark"] .notch-option:hover {
+      background: rgba(255, 255, 255, 0.08);
+      color: #ffffff;
+    }
+
+    .notch-option.active {
+      color: #ffffff;
+      background: var(--accent);
+      font-weight: 600;
+    }
+
+    html[data-theme="dark"] .notch-option.active {
+      color: #ffffff;
+      background: rgba(255, 255, 255, 0.16);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.24);
+    }
+
+    .notch-option-dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: #34C759;
+      flex-shrink: 0;
+    }
+
+    .notch-custom-row {
+      grid-column: 1 / -1;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 4px;
+      margin-top: 2px;
+      padding-top: 6px;
+      border-top: 1px dashed var(--glass-border);
+    }
+
+    .notch-time-num {
+      width: 38px;
+      height: 26px;
+      border-radius: 7px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      font-weight: 600;
+      text-align: center;
+      padding: 0 2px;
+      -moz-appearance: textfield;
+    }
+
+    .notch-time-num::-webkit-outer-spin-button,
+    .notch-time-num::-webkit-inner-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .notch-time-sep {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--text-muted);
+    }
+
+    .notch-time-apply {
+      height: 26px;
+      padding: 0 9px;
+      border-radius: 7px;
+      border: none;
+      background: var(--accent);
+      color: #ffffff;
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    html[data-theme="dark"] .notch-time-apply {
+      background: rgba(255, 255, 255, 0.20);
+      color: #ffffff;
+    }
+
+    .notch-time-num:focus-visible,
+    .notch-time-apply:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 1px;
+    }
+
+    @keyframes notchOptionIn {
+      from {
+        opacity: 0;
+        transform: translateY(-8px);
+        filter: blur(4px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+        filter: blur(0px);
+      }
+    }
+
+    .settings-input,
+    .settings-select,
+    .settings-textarea {
+      border-radius: 10px;
+      border: 1px solid var(--glass-border);
+      background: var(--glass);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 12px;
+      padding: 6px 9px;
+    }
+
+    .settings-select option {
+      background: #ffffff;
+      color: #111827;
+    }
+
+    html[data-theme="dark"] .settings-select option {
+      background: #141a26;
+      color: #f4f4f5;
+    }
+
+    .settings-textarea {
+      width: 100%;
+      min-height: 76px;
+      resize: vertical;
+      line-height: 1.45;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 11.5px;
+    }
+
+    .settings-kw-footer {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    /* Compact iOS Liquid Glass switch inside Settings */
+    .settings-card .uiverse-switch-slider {
+      width: 42px;
+      height: 24px;
+      padding: 3px;
+      border-radius: 999px;
+      border: 1px solid var(--glass-border);
+      background: rgba(15, 23, 42, 0.14);
+      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.10);
+      transition: background-color 240ms var(--ease), border-color 240ms var(--ease);
+    }
+
+    html[data-theme="dark"] .settings-card .uiverse-switch-slider {
+      background: rgba(255, 255, 255, 0.12);
+      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+    }
+
+    .settings-card .uiverse-switch-slider::before {
+      width: 16px;
+      height: 16px;
+      border-radius: 50%;
+      background: #ffffff;
+      transform: translateX(0);
+      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
+      transition: transform 260ms var(--spring), width 160ms var(--ease);
+    }
+
+    .settings-card .uiverse-switch-checkbox:checked ~ .uiverse-switch-slider {
+      background: #34C759;
+      border-color: rgba(52, 199, 89, 0.65);
+    }
+
+    .settings-card .uiverse-switch-checkbox:checked ~ .uiverse-switch-slider::before {
+      transform: translateX(18px);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
+    }
+
+    .settings-card .uiverse-switch-checkbox:active ~ .uiverse-switch-slider::before,
+    .settings-card .uiverse-switch:active .uiverse-switch-slider::before {
+      transform: translateX(9px) scaleX(1.12);
+    }
+
     @media (prefers-reduced-motion: reduce) {
       *, *::before, *::after {
         animation-duration: 0.01ms !important;
@@ -1524,14 +1998,6 @@
   </style>
 </head>
 <body>
-  <svg width="0" height="0" style="position:absolute;pointer-events:none" aria-hidden="true">
-    <defs>
-      <filter id="segGlassRefract" x="0%" y="0%" width="100%" height="100%" color-interpolation-filters="sRGB">
-        <feImage href="data:image/svg+xml;utf8,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='60' viewBox='0 0 200 60'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0%25' y1='0%25' x2='100%25' y2='0%25'%3E%3Cstop offset='0%25' stop-color='rgb(255,128,0)'/%3E%3Cstop offset='14%25' stop-color='rgb(148,128,0)'/%3E%3Cstop offset='26%25' stop-color='rgb(128,128,0)'/%3E%3Cstop offset='74%25' stop-color='rgb(128,128,0)'/%3E%3Cstop offset='86%25' stop-color='rgb(108,128,0)'/%3E%3Cstop offset='100%25' stop-color='rgb(0,128,0)'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='200' height='60' rx='30' fill='url(%23g)'/%3E%3C/svg%3E" preserveAspectRatio="none" result="disp"/>
-        <feDisplacementMap in="SourceGraphic" in2="disp" scale="16" xChannelSelector="R" yChannelSelector="G"/>
-      </filter>
-    </defs>
-  </svg>
   <main class="app" id="appCard">
     <header class="header">
       <div class="brand">
@@ -1556,6 +2022,12 @@
             <div class="uiverse-user-circle uiverse-circle-2"></div>
             <div class="uiverse-user-circle uiverse-circle-1"></div>
           </div>
+        </button>
+        <button class="settings-btn" id="settingsBtn" type="button" title="Cài đặt & Hẹn giờ" aria-label="Mở cài đặt">
+          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
         </button>
         <label for="themeSwitch" class="uiverse-theme-toggle" id="themeBtn" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối">
           <input type="checkbox" class="uiverse-theme-input" id="themeSwitch" />
@@ -1693,6 +2165,69 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="settingsModal" role="dialog" aria-modal="true" aria-labelledby="settingsModalTitle">
+    <div class="modal-card settings-card">
+      <h2 class="modal-title" id="settingsModalTitle">Cài đặt &amp; Tự động</h2>
+
+      <div class="settings-section">
+        <div class="settings-row">
+          <span class="settings-label">Tốc độ tìm kiếm</span>
+          <div class="notch-wrap notch-align-right" id="speedNotch"></div>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Hẹn giờ tự chạy hằng ngày</div>
+            <div class="settings-sub">Tự chạy khi app đang mở</div>
+          </div>
+          <label class="uiverse-switch" aria-label="Bật hẹn giờ tự chạy">
+            <input type="checkbox" class="uiverse-switch-checkbox" id="scheduleToggle" />
+            <div class="uiverse-switch-slider"></div>
+          </label>
+        </div>
+        <div class="notch-wrap" id="scheduleNotch"></div>
+      </div>
+
+      <div class="settings-section">
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Khởi động cùng Windows</div>
+            <div class="settings-sub">Tự mở app khi bật máy</div>
+          </div>
+          <label class="uiverse-switch" aria-label="Khởi động cùng Windows">
+            <input type="checkbox" class="uiverse-switch-checkbox" id="autostartToggle" />
+            <div class="uiverse-switch-slider"></div>
+          </label>
+        </div>
+        <div class="settings-row">
+          <div>
+            <div class="settings-label">Thông báo Windows khi xong</div>
+            <div class="settings-sub">Hiện tổng xu kiếm được</div>
+          </div>
+          <label class="uiverse-switch" aria-label="Thông báo Windows khi hoàn tất">
+            <input type="checkbox" class="uiverse-switch-checkbox" id="notifyToggle" checked />
+            <div class="uiverse-switch-slider"></div>
+          </label>
+        </div>
+      </div>
+
+      <div class="settings-section">
+        <label class="settings-label" for="customKeywordsInput">Từ khóa riêng (1 từ / dòng)</label>
+        <textarea class="settings-textarea" id="customKeywordsInput" placeholder="Để trống nếu muốn dùng từ khóa xu hướng tự động..."></textarea>
+        <div class="settings-kw-footer">
+          <span class="settings-sub" id="keywordsStatus">Chưa lưu</span>
+          <button class="modal-btn" id="saveKeywordsBtn" type="button">Lưu từ khóa</button>
+        </div>
+      </div>
+
+      <div class="modal-actions">
+        <button class="modal-btn" id="settingsCloseBtn" type="button">Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
     <div class="modal-card">
       <h2 class="modal-title" id="deleteModalTitle">Xóa Bing Auto Search?</h2>
@@ -1705,6 +2240,249 @@
   </div>
 
   <script>
+    // Aceternity UI Liquid Glass engine (Snell's-law displacement map + chromatic aberration)
+    (function initLiquidGlass() {
+      const supportsUrl =
+        typeof CSS !== 'undefined' &&
+        CSS.supports &&
+        (CSS.supports('backdrop-filter', 'url(#x)') || CSS.supports('-webkit-backdrop-filter', 'url(#x)'));
+      const reducedTransparency =
+        window.matchMedia && window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
+      const ua = navigator.userAgent || '';
+      const safariLike = /Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR/.test(ua);
+      if (reducedTransparency || safariLike || !supportsUrl) return;
+
+      function sdRoundedBox(px, py, halfW, halfH, r) {
+        const qx = Math.abs(px) - halfW + r;
+        const qy = Math.abs(py) - halfH + r;
+        return Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - r;
+      }
+
+      function bendFromDepth(x) {
+        const u = 1 - Math.min(1, Math.max(0, x));
+        const denom = Math.pow(1 - Math.pow(u, 4), 0.75);
+        if (denom < 1e-6) return 0;
+        const thetaI = Math.atan(Math.min(Math.pow(u, 3) / denom, 8));
+        const sinT = Math.sin(thetaI) / 1.5;
+        if (sinT >= 1) return Math.sin(thetaI);
+        return Math.sin(thetaI - Math.asin(sinT));
+      }
+
+      function buildPhiTable(bevelPx) {
+        const n = Math.max(1, Math.ceil(bevelPx));
+        const phi = new Float32Array(n + 1);
+        for (let d = 1; d <= n; d++) phi[d] = phi[d - 1] + bendFromDepth(d / n);
+        return phi;
+      }
+
+      function samplePhi(phi, depth) {
+        const max = phi.length - 1;
+        if (depth <= 0) return phi[0];
+        if (depth >= max) return phi[max];
+        const i = Math.floor(depth);
+        const f = depth - i;
+        return phi[i] * (1 - f) + phi[i + 1] * f;
+      }
+
+      function computeDisplacementData(opts) {
+        const dpr = opts.dpr ?? 1;
+        const gain = opts.gain ?? 1.35;
+        const lx = -0.55 / Math.hypot(-0.55, -0.85);
+        const ly = -0.85 / Math.hypot(-0.55, -0.85);
+
+        const W = Math.max(1, Math.round(opts.width * dpr));
+        const H = Math.max(1, Math.round(opts.height * dpr));
+        const halfW = W / 2;
+        const halfH = H / 2;
+        const r = Math.min(opts.radius * dpr, halfW, halfH);
+        const bevel = Math.max(1, opts.bevelDepth * dpr);
+        const phi = buildPhiTable(bevel);
+
+        const field = new Float32Array(W * H);
+        for (let y = 0; y < H; y++) {
+          const py = y - halfH + 0.5;
+          for (let x = 0; x < W; x++) {
+            const d = sdRoundedBox(x - halfW + 0.5, py, halfW, halfH, r);
+            field[y * W + x] = d > 0 ? 0 : samplePhi(phi, Math.min(bevel, -d));
+          }
+        }
+
+        const data = new Uint8ClampedArray(W * H * 4);
+        for (let y = 0; y < H; y++) {
+          const py = y - halfH + 0.5;
+          for (let x = 0; x < W; x++) {
+            const px = x - halfW + 0.5;
+            const i = (y * W + x) << 2;
+            const d = sdRoundedBox(px, py, halfW, halfH, r);
+            if (d > 0) {
+              data[i] = data[i + 1] = data[i + 2] = 128;
+              data[i + 3] = 0;
+              continue;
+            }
+            const x0 = Math.max(0, x - 1);
+            const x1 = Math.min(W - 1, x + 1);
+            const y0 = Math.max(0, y - 1);
+            const y1 = Math.min(H - 1, y + 1);
+            const dPhiX = (field[y * W + x1] - field[y * W + x0]) / (x1 - x0 || 1);
+            const dPhiY = (field[y1 * W + x] - field[y0 * W + x]) / (y1 - y0 || 1);
+            const dx = Math.max(-1, Math.min(1, dPhiX * gain));
+            const dy = Math.max(-1, Math.min(1, dPhiY * gain));
+
+            let specular = 0;
+            if (d >= -bevel) {
+              const gx = sdRoundedBox(px + 1, py, halfW, halfH, r) - sdRoundedBox(px - 1, py, halfW, halfH, r);
+              const gy = sdRoundedBox(px, py + 1, halfW, halfH, r) - sdRoundedBox(px, py - 1, halfW, halfH, r);
+              const len = Math.hypot(gx, gy) || 1;
+              const dot = (gx / len) * lx + (gy / len) * ly;
+              const rim = 1 - Math.min(1, -d / bevel);
+              specular = (Math.max(0, dot) + Math.max(0, -dot) * 0.35) * rim;
+            }
+            data[i] = 128 + dx * 127;
+            data[i + 1] = 128 + dy * 127;
+            data[i + 2] = Math.round(specular * 255);
+            data[i + 3] = 255;
+          }
+        }
+        return { data, width: W, height: H };
+      }
+
+      async function generateDisplacementBlobUrl(opts) {
+        const { data, width, height } = computeDisplacementData(opts);
+        const canvas = document.createElement('canvas');
+        canvas.width = width;
+        canvas.height = height;
+        const ctx = canvas.getContext('2d');
+        if (!ctx) throw new Error('2d context unavailable');
+        ctx.putImageData(new ImageData(data, width, height), 0, 0);
+        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+        if (!blob) throw new Error('Failed to encode displacement map');
+        return URL.createObjectURL(blob);
+      }
+
+      function buildFilterSvg({ id, mapUrl, width, height, scale, aberration, frost }) {
+        const pad = Math.ceil(scale + aberration + 4);
+        const px = (pad / Math.max(1, width)) * 100;
+        const py = (pad / Math.max(1, height)) * 100;
+        const region = `x="-${px.toFixed(3)}%" y="-${py.toFixed(3)}%" width="${(100 + 2 * px).toFixed(3)}%" height="${(100 + 2 * py).toFixed(3)}%"`;
+        const map = `<feImage href="${mapUrl}" xlink:href="${mapUrl}" x="0" y="0" width="${width}" height="${height}" result="map" preserveAspectRatio="none"/>`;
+        const displace = (s, result) =>
+          `<feDisplacementMap in="SourceGraphic" in2="map" scale="${s}" xChannelSelector="R" yChannelSelector="G" result="${result}"/>`;
+        const body =
+          aberration <= 0
+            ? `${displace(scale, 'rgb')}`
+            : `${displace(scale + aberration, 'dispR')}
+  <feColorMatrix in="dispR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
+  ${displace(scale, 'dispG')}
+  <feColorMatrix in="dispG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green"/>
+  ${displace(Math.max(0, scale - aberration), 'dispB')}
+  <feColorMatrix in="dispB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue"/>
+  <feBlend in="red" in2="green" mode="screen" result="rg"/>
+  <feBlend in="rg" in2="blue" mode="screen" result="rgb"/>`;
+        return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><filter id="${id}" color-interpolation-filters="sRGB" ${region}>${map}${body}<feGaussianBlur in="rgb" stdDeviation="${frost}"/></filter></svg>`;
+      }
+
+      let lgUid = 0;
+      function attachLiquidGlass(el, opts = {}) {
+        if (!el) return;
+        const uid = ++lgUid;
+        let currentBlob = null;
+        let holder = null;
+        let lastKey = '';
+
+        async function rebuild(w, h) {
+          if (w <= 1 || h <= 1) return;
+          if (opts.fixedSquare && Math.abs(w - h) > 4) return;
+          const key = `${w}x${h}`;
+          if (key === lastKey) return;
+          lastKey = key;
+
+          const radius = opts.radius ?? Math.round(Math.min(w, h) / 2);
+          const bevelDepth = Math.min(opts.bevelDepth ?? 14, Math.min(w, h) / 2);
+          const scale = opts.scale ?? 36;
+          const aberration = opts.aberration ?? 4;
+          const frost = opts.frost ?? 0.4;
+
+          try {
+            const mapUrl = await generateDisplacementBlobUrl({
+              width: w,
+              height: h,
+              radius: Math.min(radius, w / 2, h / 2),
+              bevelDepth,
+              dpr: Math.min(window.devicePixelRatio || 1, 2),
+            });
+            await new Promise((resolve) => {
+              const img = new Image();
+              img.onload = img.onerror = () => resolve();
+              img.src = mapUrl;
+            });
+            if (currentBlob) URL.revokeObjectURL(currentBlob);
+            currentBlob = mapUrl;
+
+            const id = `lg-${uid}-${w}x${h}-${Date.now().toString(36)}`;
+            if (!holder) {
+              holder = document.createElement('span');
+              holder.setAttribute('aria-hidden', 'true');
+              holder.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
+              el.appendChild(holder);
+            }
+            holder.innerHTML = buildFilterSvg({ id, mapUrl, width: w, height: h, scale, aberration, frost });
+            const bf = `url(#${id}) blur(0.2px) saturate(1.65) brightness(1.06)`;
+            el.style.backdropFilter = bf;
+            el.style.webkitBackdropFilter = bf;
+          } catch {}
+        }
+
+        const ro = new ResizeObserver(([entry]) => {
+          if (!entry) return;
+          const box = entry.borderBoxSize?.[0];
+          const w = Math.max(1, Math.round(box?.inlineSize ?? entry.contentRect.width));
+          const h = Math.max(1, Math.round(box?.blockSize ?? entry.contentRect.height));
+          rebuild(w, h);
+        });
+        ro.observe(el);
+      }
+
+      function mountGlass() {
+        attachLiquidGlass(document.getElementById('segIndicator'), {
+          bevelDepth: 12,
+          scale: 20,
+          aberration: 2.5,
+          frost: 0.15,
+        });
+        document.querySelectorAll('.step-btn').forEach((btn) => {
+          attachLiquidGlass(btn, { bevelDepth: 9, scale: 14, aberration: 0, frost: 0.15 });
+        });
+        attachLiquidGlass(document.getElementById('settingsBtn'), {
+          bevelDepth: 10,
+          scale: 15,
+          aberration: 0,
+          frost: 0.15,
+        });
+        attachLiquidGlass(document.getElementById('themeBtn'), {
+          bevelDepth: 10,
+          scale: 15,
+          aberration: 0,
+          frost: 0.15,
+        });
+        attachLiquidGlass(document.getElementById('donateBtn'), {
+          bevelDepth: 12,
+          scale: 18,
+          aberration: 0,
+          frost: 0.15,
+          fixedSquare: true,
+        });
+        attachLiquidGlass(document.getElementById('deleteAppBtn'), {
+          bevelDepth: 12,
+          scale: 18,
+          aberration: 0,
+          frost: 0.15,
+          fixedSquare: true,
+        });
+      }
+
+      setTimeout(() => requestAnimationFrame(mountGlass), 300);
+    })();
+
     const html = document.documentElement;
     const appCard = document.getElementById('appCard');
     const themeBtn = document.getElementById('themeBtn');
@@ -1815,7 +2593,7 @@
 
       modeHint.classList.add('swap');
       setTimeout(() => {
-        modeHint.textContent = MODE_HINTS[mode] || '';
+        renderModeHint();
         modeHint.classList.remove('swap');
       }, 140);
 
@@ -1984,24 +2762,461 @@
       logFeed.scrollTop = logFeed.scrollHeight;
     }
 
-    ctaBtn.addEventListener('click', async () => {
-      if (isRunning) {
-        await fetch('/api/stop', { method: 'POST' });
-        return;
-      }
+    let searchSpeed = localStorage.getItem('bing_ui_speed') || 'normal';
+    let notifyEnabled = localStorage.getItem('bing_ui_notify') !== 'false';
+    let scheduleEnabled = localStorage.getItem('bing_ui_sched_on') === 'true';
+    let scheduleTimeVal = localStorage.getItem('bing_ui_sched_time') || '08:00';
+    let scheduleModeVal = localStorage.getItem('bing_ui_sched_mode') || 'full';
+
+    async function startTask(overrideMode) {
+      if (isRunning) return;
       const pcVal = parseInt(pcCount.value, 10);
       const mobVal = parseInt(mobileCount.value, 10);
       await fetch('/api/start', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
-          mode: currentMode,
+          mode: overrideMode || currentMode,
           pc_count: pcEnabled ? (Number.isNaN(pcVal) ? 33 : Math.max(0, pcVal)) : 0,
           mobile_count: mobileEnabled ? (Number.isNaN(mobVal) ? 23 : Math.max(0, mobVal)) : 0,
+          speed: searchSpeed,
+          notify: notifyEnabled,
         }),
       });
       pollState();
+    }
+
+    ctaBtn.addEventListener('click', async () => {
+      if (isRunning) {
+        await fetch('/api/stop', { method: 'POST' });
+        return;
+      }
+      await startTask();
     });
+
+    const settingsBtn = document.getElementById('settingsBtn');
+    const settingsModal = document.getElementById('settingsModal');
+    const settingsCloseBtn = document.getElementById('settingsCloseBtn');
+    const speedNotchEl = document.getElementById('speedNotch');
+    const scheduleNotchEl = document.getElementById('scheduleNotch');
+    const scheduleToggle = document.getElementById('scheduleToggle');
+    const autostartToggle = document.getElementById('autostartToggle');
+    const notifyToggle = document.getElementById('notifyToggle');
+    const customKeywordsInput = document.getElementById('customKeywordsInput');
+    const keywordsStatus = document.getElementById('keywordsStatus');
+    const saveKeywordsBtn = document.getElementById('saveKeywordsBtn');
+
+    const openNotchClosers = new Set();
+
+    function createNotch(container, config) {
+      if (!container) return { render: () => {}, isOpen: () => false, close: () => {} };
+      const shell = document.createElement('div');
+      shell.className = 'notch-shell';
+      container.innerHTML = '';
+      container.appendChild(shell);
+
+      let openItemId = null;
+      let lastTriggerIdx = 0;
+
+      function close(restoreFocus = false) {
+        if (!openItemId) return;
+        openItemId = null;
+        render(true, restoreFocus);
+      }
+      openNotchClosers.add(() => close(false));
+
+      document.addEventListener('pointerdown', (e) => {
+        if (openItemId && !shell.contains(e.target)) close(false);
+      });
+
+      function animateMorph(prevRect) {
+        shell.style.width = '';
+        shell.style.height = '';
+        const nextRect = shell.getBoundingClientRect();
+        if (!prevRect.width || !prevRect.height || !nextRect.width || !nextRect.height) return;
+        shell.style.width = `${prevRect.width}px`;
+        shell.style.height = `${prevRect.height}px`;
+        void shell.offsetWidth;
+        shell.style.width = `${nextRect.width}px`;
+        shell.style.height = `${nextRect.height}px`;
+        const clear = () => {
+          shell.style.width = '';
+          shell.style.height = '';
+          shell.removeEventListener('transitionend', clear);
+        };
+        shell.addEventListener('transitionend', clear);
+      }
+
+      function render(animate = false, focusAfter = false) {
+        const prevRect = animate ? shell.getBoundingClientRect() : null;
+        const items = config.getItems();
+        const openItem = items.find(i => i.id === openItemId) || null;
+        shell.classList.toggle('is-open', Boolean(openItem));
+        shell.innerHTML = '';
+
+        if (openItem) {
+          const panel = document.createElement('div');
+          panel.className = 'notch-panel' + (openItem.grid ? ' is-grid' : '');
+          panel.setAttribute('role', 'listbox');
+          panel.setAttribute('aria-label', openItem.label || openItem.id);
+
+          let focusTarget = null;
+          openItem.options.forEach((opt, idx) => {
+            const active = opt.id === openItem.value;
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'notch-option' + (active ? ' active' : '');
+            btn.setAttribute('role', 'option');
+            btn.setAttribute('aria-selected', String(active));
+            btn.style.animationDelay = `${50 + idx * 35}ms`;
+
+            const lbl = document.createElement('span');
+            lbl.textContent = opt.label;
+            btn.appendChild(lbl);
+
+            if (active) {
+              const dot = document.createElement('span');
+              dot.className = 'notch-option-dot';
+              btn.appendChild(dot);
+              focusTarget = btn;
+            }
+            if (!focusTarget && idx === 0) focusTarget = btn;
+
+            btn.addEventListener('click', () => {
+              openItem.onChange(opt.id);
+              openItemId = null;
+              render(true, true);
+            });
+            panel.appendChild(btn);
+          });
+
+          if (openItem.customTime) {
+            const [curH = '08', curM = '00'] = String(openItem.value || '08:00').split(':');
+            const customRow = document.createElement('div');
+            customRow.className = 'notch-custom-row';
+
+            const hhInp = document.createElement('input');
+            hhInp.type = 'number';
+            hhInp.min = '0';
+            hhInp.max = '23';
+            hhInp.className = 'notch-time-num';
+            hhInp.value = curH;
+            hhInp.setAttribute('aria-label', 'Giờ (0-23)');
+
+            const sep = document.createElement('span');
+            sep.className = 'notch-time-sep';
+            sep.textContent = ':';
+
+            const mmInp = document.createElement('input');
+            mmInp.type = 'number';
+            mmInp.min = '0';
+            mmInp.max = '59';
+            mmInp.className = 'notch-time-num';
+            mmInp.value = curM;
+            mmInp.setAttribute('aria-label', 'Phút (0-59)');
+
+            const applyBtn = document.createElement('button');
+            applyBtn.type = 'button';
+            applyBtn.className = 'notch-time-apply';
+            applyBtn.textContent = 'Đặt';
+
+            const commitTime = () => {
+              const h = Math.max(0, Math.min(23, parseInt(hhInp.value, 10) || 0));
+              const m = Math.max(0, Math.min(59, parseInt(mmInp.value, 10) || 0));
+              const formatted = `${String(h).padStart(2, '0')}:${String(m).padStart(2, '0')}`;
+              openItem.onChange(formatted);
+              openItemId = null;
+              render(true, true);
+            };
+
+            applyBtn.addEventListener('click', commitTime);
+            [hhInp, mmInp].forEach((inp) => {
+              inp.addEventListener('keydown', (e) => {
+                if (e.key === 'Enter') {
+                  e.preventDefault();
+                  commitTime();
+                }
+              });
+            });
+
+            customRow.appendChild(hhInp);
+            customRow.appendChild(sep);
+            customRow.appendChild(mmInp);
+            customRow.appendChild(applyBtn);
+            panel.appendChild(customRow);
+          }
+
+          shell.appendChild(panel);
+          if (animate && prevRect) animateMorph(prevRect);
+          if (focusAfter && focusTarget) requestAnimationFrame(() => focusTarget.focus());
+        } else {
+          const bar = document.createElement('div');
+          bar.className = 'notch-triggers';
+          const triggerBtns = [];
+
+          items.forEach((item, idx) => {
+            const selected = item.options.find(o => o.id === item.value);
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'notch-trigger';
+            btn.setAttribute('aria-haspopup', 'listbox');
+            btn.setAttribute('aria-expanded', 'false');
+
+            if (item.iconHtml) {
+              const ic = document.createElement('span');
+              ic.style.display = 'inline-flex';
+              ic.innerHTML = item.iconHtml;
+              btn.appendChild(ic);
+            }
+
+            if (item.label) {
+              const lbl = document.createElement('span');
+              lbl.className = 'notch-trigger-label';
+              lbl.textContent = item.label;
+              btn.appendChild(lbl);
+            }
+
+            const val = document.createElement('span');
+            val.className = item.label ? 'notch-trigger-val' : 'notch-trigger-label';
+            val.textContent = selected ? selected.label : item.value;
+            btn.appendChild(val);
+
+            btn.addEventListener('click', () => {
+              openNotchClosers.forEach(fn => fn());
+              lastTriggerIdx = idx;
+              openItemId = item.id;
+              render(true, true);
+            });
+            triggerBtns.push(btn);
+            bar.appendChild(btn);
+
+            if (idx < items.length - 1) {
+              const div = document.createElement('span');
+              div.className = 'notch-divider';
+              div.setAttribute('aria-hidden', 'true');
+              bar.appendChild(div);
+            }
+          });
+
+          shell.appendChild(bar);
+          if (animate && prevRect) animateMorph(prevRect);
+          if (focusAfter && triggerBtns[lastTriggerIdx]) {
+            requestAnimationFrame(() => triggerBtns[lastTriggerIdx].focus());
+          }
+        }
+      }
+
+      render(false, false);
+      return {
+        render: () => render(false, false),
+        isOpen: () => openItemId !== null,
+        close: () => close(true),
+      };
+    }
+
+    const SPEED_OPTIONS = [
+      { id: 'fast', label: 'Nhanh (2–4s)' },
+      { id: 'normal', label: 'Chuẩn (4–8s)' },
+      { id: 'safe', label: 'An toàn (7–12s)' },
+    ];
+
+    const TIME_PRESETS = [
+      { id: '06:00', label: '06:00' },
+      { id: '07:00', label: '07:00' },
+      { id: '08:00', label: '08:00' },
+      { id: '09:00', label: '09:00' },
+      { id: '12:00', label: '12:00' },
+      { id: '18:00', label: '18:00' },
+      { id: '20:00', label: '20:00' },
+      { id: '22:00', label: '22:00' },
+    ];
+
+    const MODE_OPTIONS = [
+      { id: 'full', label: 'Full Task' },
+      { id: 'search', label: 'Search' },
+    ];
+
+    const CLOCK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"></circle><polyline points="12 6 12 12 16 14"></polyline></svg>';
+    const CHEVRON_ICON = '<svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="6 9 12 15 18 9"></polyline></svg>';
+
+    function renderModeHint() {
+      const base = MODE_HINTS[currentMode] || '';
+      if (scheduleEnabled && currentMode !== 'stats') {
+        const modeLabel = scheduleModeVal === 'full' ? 'Full Task' : 'Search';
+        modeHint.textContent = `${base} • Hẹn giờ: ${scheduleTimeVal} (${modeLabel})`;
+      } else {
+        modeHint.textContent = base;
+      }
+    }
+
+    const speedNotch = createNotch(speedNotchEl, {
+      getItems: () => [{
+        id: 'speed',
+        label: '',
+        iconHtml: CHEVRON_ICON,
+        options: SPEED_OPTIONS,
+        value: searchSpeed,
+        onChange: (val) => {
+          searchSpeed = val;
+          localStorage.setItem('bing_ui_speed', searchSpeed);
+        },
+      }],
+    });
+
+    const scheduleNotch = createNotch(scheduleNotchEl, {
+      getItems: () => [
+        {
+          id: 'time',
+          label: 'Giờ',
+          iconHtml: CLOCK_ICON,
+          grid: true,
+          customTime: true,
+          options: TIME_PRESETS,
+          value: scheduleTimeVal,
+          onChange: (val) => {
+            scheduleTimeVal = val || '08:00';
+            localStorage.setItem('bing_ui_sched_time', scheduleTimeVal);
+            renderModeHint();
+          },
+        },
+        {
+          id: 'mode',
+          label: 'Chế độ',
+          options: MODE_OPTIONS,
+          value: scheduleModeVal,
+          onChange: (val) => {
+            scheduleModeVal = val || 'full';
+            localStorage.setItem('bing_ui_sched_mode', scheduleModeVal);
+            renderModeHint();
+          },
+        },
+      ],
+    });
+
+    function renderSettingsControls() {
+      speedNotch.render();
+      scheduleNotch.render();
+      if (scheduleToggle) scheduleToggle.checked = scheduleEnabled;
+      if (notifyToggle) notifyToggle.checked = notifyEnabled;
+      renderModeHint();
+    }
+
+    renderSettingsControls();
+
+    if (scheduleToggle) {
+      scheduleToggle.addEventListener('change', () => {
+        scheduleEnabled = scheduleToggle.checked;
+        localStorage.setItem('bing_ui_sched_on', String(scheduleEnabled));
+        renderModeHint();
+      });
+    }
+    if (notifyToggle) {
+      notifyToggle.addEventListener('change', () => {
+        notifyEnabled = notifyToggle.checked;
+        localStorage.setItem('bing_ui_notify', String(notifyEnabled));
+      });
+    }
+
+    if (autostartToggle) {
+      autostartToggle.addEventListener('change', async () => {
+        const desired = autostartToggle.checked;
+        try {
+          const res = await fetch('/api/autostart', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ enabled: desired }),
+          });
+          const data = await res.json();
+          if (!data.ok) autostartToggle.checked = !desired;
+        } catch {
+          autostartToggle.checked = !desired;
+        }
+      });
+    }
+
+    if (saveKeywordsBtn) {
+      saveKeywordsBtn.addEventListener('click', async () => {
+        saveKeywordsBtn.disabled = true;
+        try {
+          const res = await fetch('/api/keywords', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ keywords: customKeywordsInput.value }),
+          });
+          const data = await res.json();
+          if (data.ok) {
+            keywordsStatus.textContent = data.count > 0 ? `Đã lưu ${data.count} từ khóa` : 'Đã xóa từ khóa riêng (dùng Trends)';
+          }
+        } catch {
+          keywordsStatus.textContent = 'Lỗi khi lưu';
+        } finally {
+          saveKeywordsBtn.disabled = false;
+        }
+      });
+    }
+
+    async function openSettingsModal() {
+      renderSettingsControls();
+      appCard.inert = true;
+      footerBar.inert = true;
+      if (settingsModal) settingsModal.classList.add('open');
+      if (settingsCloseBtn) settingsCloseBtn.focus();
+      try {
+        const [kwRes, autoRes] = await Promise.all([
+          fetch('/api/keywords'),
+          fetch('/api/autostart'),
+        ]);
+        const kwData = await kwRes.json();
+        const autoData = await autoRes.json();
+        if (customKeywordsInput && typeof kwData.keywords === 'string') {
+          customKeywordsInput.value = kwData.keywords;
+          const cnt = kwData.keywords.split(/\r?\n/).map(s => s.trim()).filter(s => s && !s.startsWith('#')).length;
+          keywordsStatus.textContent = cnt > 0 ? `${cnt} từ khóa đang dùng` : 'Đang dùng từ khóa xu hướng';
+        }
+        if (autostartToggle && typeof autoData.enabled === 'boolean') {
+          autostartToggle.checked = autoData.enabled;
+        }
+      } catch {}
+    }
+
+    function closeSettingsModal() {
+      if (settingsModal) settingsModal.classList.remove('open');
+      appCard.inert = false;
+      footerBar.inert = false;
+      if (settingsBtn) settingsBtn.focus();
+    }
+
+    if (settingsBtn) settingsBtn.addEventListener('click', openSettingsModal);
+    if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', closeSettingsModal);
+    if (settingsModal) {
+      settingsModal.addEventListener('click', (e) => {
+        if (e.target === settingsModal) closeSettingsModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && settingsModal.classList.contains('open')) {
+          if (speedNotch.isOpen() || scheduleNotch.isOpen()) {
+            speedNotch.close();
+            scheduleNotch.close();
+            return;
+          }
+          closeSettingsModal();
+        }
+      });
+    }
+
+    // Daily scheduler check every 15 seconds
+    setInterval(() => {
+      if (!scheduleEnabled || isRunning) return;
+      const now = new Date();
+      const hh = String(now.getHours()).padStart(2, '0');
+      const mm = String(now.getMinutes()).padStart(2, '0');
+      const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
+      if (`${hh}:${mm}` === scheduleTimeVal && localStorage.getItem('bing_ui_sched_last') !== todayKey) {
+        localStorage.setItem('bing_ui_sched_last', todayKey);
+        selectMode(scheduleModeVal);
+        startTask(scheduleModeVal);
+      }
+    }, 15000);
 
     loginBtn.addEventListener('click', async () => {
       if (isRunning) return;

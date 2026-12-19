@@ -219,6 +219,102 @@ struct StartPayload {
     mode: Option<String>,
     pc_count: Option<usize>,
     mobile_count: Option<usize>,
+    speed: Option<String>,
+    notify: Option<bool>,
+}
+
+#[derive(Deserialize)]
+struct KeywordsPayload {
+    keywords: String,
+}
+
+#[derive(Deserialize)]
+struct AutostartPayload {
+    enabled: bool,
+}
+
+fn speed_wait_range(speed: &str) -> (u64, u64) {
+    match speed {
+        "fast" => (2500, 4500),
+        "safe" => (7000, 12000),
+        _ => (4000, 8000),
+    }
+}
+
+fn send_windows_notification(title: &str, body: &str) {
+    const CREATE_NO_WINDOW: u32 = 0x08000000;
+    let t = title.replace('\'', "''");
+    let b = body.replace('\'', "''");
+    let ps = format!(
+        "Add-Type -AssemblyName System.Windows.Forms; Add-Type -AssemblyName System.Drawing; \
+         $n = New-Object System.Windows.Forms.NotifyIcon; \
+         $n.Icon = [System.Drawing.SystemIcons]::Information; \
+         $n.BalloonTipTitle = '{t}'; \
+         $n.BalloonTipText = '{b}'; \
+         $n.Visible = $true; \
+         $n.ShowBalloonTip(6000); \
+         Start-Sleep -Milliseconds 6500; \
+         $n.Dispose()"
+    );
+    thread::spawn(move || {
+        let _ = Command::new("powershell")
+            .args(["-NoProfile", "-WindowStyle", "Hidden", "-Command", &ps])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output();
+    });
+}
+
+fn is_autostart_enabled() -> bool {
+    const CREATE_NO_WINDOW: u32 = 0x08000000;
+    Command::new("reg")
+        .args([
+            "query",
+            r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
+            "/v",
+            "BingAutoSearch",
+        ])
+        .creation_flags(CREATE_NO_WINDOW)
+        .output()
+        .map(|o| o.status.success())
+        .unwrap_or(false)
+}
+
+fn set_autostart_enabled(enabled: bool) -> Result<(), String> {
+    const CREATE_NO_WINDOW: u32 = 0x08000000;
+    if enabled {
+        let exe = std::env::current_exe().map_err(|e| e.to_string())?;
+        let val = format!("\"{}\"", exe.display());
+        let out = Command::new("reg")
+            .args([
+                "add",
+                r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
+                "/v",
+                "BingAutoSearch",
+                "/t",
+                "REG_SZ",
+                "/d",
+                &val,
+                "/f",
+            ])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output()
+            .map_err(|e| e.to_string())?;
+        if !out.status.success() {
+            return Err("Không thể ghi Registry khởi động cùng Windows.".to_string());
+        }
+    } else {
+        let _ = Command::new("reg")
+            .args([
+                "delete",
+                r"HKCU\Software\Microsoft\Windows\CurrentVersion\Run",
+                "/v",
+                "BingAutoSearch",
+                "/f",
+            ])
+            .creation_flags(CREATE_NO_WINDOW)
+            .output();
+    }
+    Ok(())
 }
 
 fn perform_bing_search(client: &mut CdpClient, query: &str, stop: &AtomicBool) -> Result<(), String> {
@@ -262,6 +358,7 @@ fn run_search_phase(
     used_queries: &mut HashSet<String>,
     completed_steps: &mut usize,
     total_steps: usize,
+    wait_range_ms: (u64, u64),
 ) -> Result<(), String> {
     let label = if mobile { "Mobile" } else { "PC" };
     ctx.set_status(Some(format!("Đang search {label} (0/{count})...")), None, None);
@@ -302,7 +399,7 @@ fn run_search_phase(
         ctx.set_status(Some(format!("Search {label} ({idx}/{count})")), Some(pct), None);
 
         if idx < count {
-            let wait_ms = rng.gen_range(4000..8000);
+            let wait_ms = rng.gen_range(wait_range_ms.0..wait_range_ms.1);
             let start = Instant::now();
             while start.elapsed() < Duration::from_millis(wait_ms) {
                 if ctx.stop_flag.load(Ordering::Relaxed) {
@@ -315,7 +412,15 @@ fn run_search_phase(
     Ok(())
 }
 
-fn run_worker(ctx: Arc<AppContext>, mode: String, pc_count: usize, mobile_count: usize) {
+fn run_worker(
+    ctx: Arc<AppContext>,
+    mode: String,
+    pc_count: usize,
+    mobile_count: usize,
+    speed: String,
+    notify: bool,
+) {
+    let wait_range_ms = speed_wait_range(&speed);
     ctx.stop_flag.store(false, Ordering::Relaxed);
     let custom_keywords = load_custom_keywords(&ctx.keywords_file);
     let used_file = ctx.app_dir.join("used_keywords.txt");
@@ -346,7 +451,7 @@ fn run_worker(ctx: Arc<AppContext>, mode: String, pc_count: usize, mobile_count:
     }
 
     let mut completed_steps = 0usize;
-    let res: Result<(), String> = (|| {
+    let res: Result<Option<(String, Option<u64>)>, String> = (|| {
         if (mode == "search" || mode == "full") && pc_count > 0 && !ctx.stop_flag.load(Ordering::Relaxed) {
             run_search_phase(
                 &ctx,
@@ -357,6 +462,7 @@ fn run_worker(ctx: Arc<AppContext>, mode: String, pc_count: usize, mobile_count:
                 &mut used_queries,
                 &mut completed_steps,
                 total_steps,
+                wait_range_ms,
             )?;
             if mobile_count > 0 && !ctx.stop_flag.load(Ordering::Relaxed) {
                 if let Ok((pts, today_pts)) = sync_earn_points(&ctx) {
@@ -379,16 +485,8 @@ fn run_worker(ctx: Arc<AppContext>, mode: String, pc_count: usize, mobile_count:
                 &mut used_queries,
                 &mut completed_steps,
                 total_steps,
+                wait_range_ms,
             )?;
-            if mobile_count > 0 && !ctx.stop_flag.load(Ordering::Relaxed) {
-                if let Ok((pts, today_pts)) = sync_earn_points(&ctx) {
-                    if let Some(t) = today_pts {
-                        ctx.log(format!("Cập nhật xu sau Search PC: {pts} pts (Hôm nay +{t} xu)"));
-                    } else {
-                        ctx.log(format!("Cập nhật xu sau Search PC: {pts} pts"));
-                    }
-                }
-            }
         }
 
         if mode == "full" && !ctx.stop_flag.load(Ordering::Relaxed) {
@@ -412,26 +510,40 @@ fn run_worker(ctx: Arc<AppContext>, mode: String, pc_count: usize, mobile_count:
         } else {
             ctx.set_status(Some("Đang cập nhật thống kê xu...".to_string()), None, None);
         }
+        let mut synced_summary: Option<(String, Option<u64>)> = None;
         if let Ok((pts, today_pts)) = sync_earn_points(&ctx) {
             if let Some(t) = today_pts {
                 ctx.log(format!("Thống kê: {pts} pts (Hôm nay +{t} xu)"));
             } else {
                 ctx.log(format!("Thống kê: {pts} pts"));
             }
+            synced_summary = Some((pts, today_pts));
         }
         save_used_keywords(&used_file, &used_queries);
-        Ok(())
+        Ok(synced_summary)
     })();
 
-    if let Err(err) = res {
-        ctx.set_status(Some("Có lỗi xảy ra".to_string()), None, Some(false));
-        ctx.log(format!("Lỗi: {err}"));
-    } else if ctx.stop_flag.load(Ordering::Relaxed) {
-        ctx.set_status(Some("Đã dừng".to_string()), None, Some(false));
-        ctx.log("Đã dừng bởi người dùng.");
-    } else {
-        ctx.set_status(Some("Hoàn thành!".to_string()), Some(100.0), Some(false));
-        ctx.log("Hoàn thành tất cả tác vụ!");
+    match res {
+        Err(err) => {
+            ctx.set_status(Some("Có lỗi xảy ra".to_string()), None, Some(false));
+            ctx.log(format!("Lỗi: {err}"));
+        }
+        Ok(_) if ctx.stop_flag.load(Ordering::Relaxed) => {
+            ctx.set_status(Some("Đã dừng".to_string()), None, Some(false));
+            ctx.log("Đã dừng bởi người dùng.");
+        }
+        Ok(summary) => {
+            ctx.set_status(Some("Hoàn thành!".to_string()), Some(100.0), Some(false));
+            ctx.log("Hoàn thành tất cả tác vụ!");
+            if notify {
+                let msg = match summary {
+                    Some((pts, Some(t))) => format!("Hoàn thành! Hôm nay +{t} xu • Tổng: {pts} pts"),
+                    Some((pts, None)) => format!("Hoàn thành! Tổng: {pts} pts"),
+                    None => "Hoàn thành tất cả tác vụ!".to_string(),
+                };
+                send_windows_notification("Bing Auto Search", &msg);
+            }
+        }
     }
 }
 
@@ -613,16 +725,63 @@ fn main() {
                         mode: Some("search".to_string()),
                         pc_count: Some(33),
                         mobile_count: Some(23),
+                        speed: Some("normal".to_string()),
+                        notify: Some(true),
                     });
                     let mode = payload.mode.unwrap_or_else(|| "search".to_string());
                     let pc = payload.pc_count.unwrap_or(33);
                     let mob = payload.mobile_count.unwrap_or(23);
+                    let speed = payload.speed.unwrap_or_else(|| "normal".to_string());
+                    let notify = payload.notify.unwrap_or(true);
                     ctx_srv.set_status(Some("Đang khởi động...".to_string()), Some(0.0), Some(true));
                     ctx_srv.clear_logs();
 
                     let ctx_w = Arc::clone(&ctx_srv);
-                    thread::spawn(move || run_worker(ctx_w, mode, pc, mob));
+                    thread::spawn(move || run_worker(ctx_w, mode, pc, mob, speed, notify));
                     let _ = req.respond(json_response(json!({"ok": true}), 200));
+                }
+                (&Method::Get, "/api/keywords") => {
+                    let content = fs::read_to_string(&ctx_srv.keywords_file).unwrap_or_default();
+                    let _ = req.respond(json_response(json!({"keywords": content}), 200));
+                }
+                (&Method::Post, "/api/keywords") => {
+                    let mut body = String::new();
+                    let _ = req.as_reader().read_to_string(&mut body);
+                    if let Ok(payload) = serde_json::from_str::<KeywordsPayload>(&body) {
+                        let cleaned = payload.keywords.replace("\r\n", "\n");
+                        let count = cleaned
+                            .lines()
+                            .map(str::trim)
+                            .filter(|l| !l.is_empty() && !l.starts_with('#'))
+                            .count();
+                        if cleaned.trim().is_empty() {
+                            let _ = fs::remove_file(&ctx_srv.keywords_file);
+                        } else {
+                            let _ = fs::write(&ctx_srv.keywords_file, cleaned);
+                        }
+                        let _ = req.respond(json_response(json!({"ok": true, "count": count}), 200));
+                    } else {
+                        let _ = req.respond(json_response(json!({"ok": false}), 400));
+                    }
+                }
+                (&Method::Get, "/api/autostart") => {
+                    let _ = req.respond(json_response(json!({"enabled": is_autostart_enabled()}), 200));
+                }
+                (&Method::Post, "/api/autostart") => {
+                    let mut body = String::new();
+                    let _ = req.as_reader().read_to_string(&mut body);
+                    if let Ok(payload) = serde_json::from_str::<AutostartPayload>(&body) {
+                        match set_autostart_enabled(payload.enabled) {
+                            Ok(()) => {
+                                let _ = req.respond(json_response(json!({"ok": true, "enabled": payload.enabled}), 200));
+                            }
+                            Err(err) => {
+                                let _ = req.respond(json_response(json!({"ok": false, "error": err}), 500));
+                            }
+                        }
+                    } else {
+                        let _ = req.respond(json_response(json!({"ok": false}), 400));
+                    }
                 }
                 (&Method::Post, "/api/stop") => {
                     ctx_srv.stop_flag.store(true, Ordering::Relaxed);
@@ -715,6 +874,7 @@ fn main() {
 }
 
 fn schedule_self_uninstall(app_dir: &Path, exe: &Path) {
+    let _ = set_autostart_enabled(false);
     const CREATE_NO_WINDOW: u32 = 0x08000000;
     let dir_s = app_dir.to_string_lossy().replace('\'', "''");
     let exe_s = exe.to_string_lossy().replace('\'', "''");
