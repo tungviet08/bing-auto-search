@@ -1,0 +1,244 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512" width="512" height="512" fill="none">
+  <title>Bing Auto Search - Spark Search Logo</title>
+  <defs>
+    <!-- Continuous Apple-style squircle silhouette -->
+    <path id="squirclePath" d="M 256 4 L 352 4 C 446 4 508 66 508 160 L 508 352 C 508 446 446 508 352 508 L 160 508 C 66 508 4 446 4 352 L 4 160 C 4 66 66 4 160 4 Z" />
+    <path id="innerGlassPath" d="M 256 26 L 348 26 C 430 26 486 82 486 164 L 486 348 C 486 430 430 486 348 486 L 164 486 C 82 486 26 430 26 348 L 26 164 C 26 82 82 26 164 26 Z" />
+
+    <clipPath id="squircleClip">
+      <use href="#squirclePath" />
+    </clipPath>
+
+    <clipPath id="lensInnerClip">
+      <circle cx="216" cy="212" r="90" />
+    </clipPath>
+
+    <!-- Background obsidian glass gradients -->
+    <linearGradient id="bgBase" x1="60" y1="20" x2="452" y2="492" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#2D3746" />
+      <stop offset="32%" stop-color="#192333" />
+      <stop offset="68%" stop-color="#0B1322" />
+      <stop offset="100%" stop-color="#071019" />
+    </linearGradient>
+
+    <radialGradient id="topLeftGlassSheen" cx="18%" cy="14%" r="58%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24" />
+      <stop offset="45%" stop-color="#94A3B8" stop-opacity="0.06" />
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0" />
+    </radialGradient>
+
+    <!-- Internal ocean-cyan to emerald refraction glows -->
+    <radialGradient id="cyanAurora" cx="34%" cy="72%" r="48%">
+      <stop offset="0%" stop-color="#0EA5E9" stop-opacity="0.72" />
+      <stop offset="42%" stop-color="#0284C7" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#0284C7" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="emeraldAurora" cx="72%" cy="68%" r="48%">
+      <stop offset="0%" stop-color="#10B981" stop-opacity="0.78" />
+      <stop offset="46%" stop-color="#059669" stop-opacity="0.30" />
+      <stop offset="100%" stop-color="#059669" stop-opacity="0" />
+    </radialGradient>
+
+    <radialGradient id="bottomRightMint" cx="82%" cy="88%" r="36%">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.40" />
+      <stop offset="100%" stop-color="#10B981" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="ribbonCyan" x1="40" y1="300" x2="360" y2="395" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#38BDF8" stop-opacity="0" />
+      <stop offset="45%" stop-color="#38BDF8" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#34D399" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="ribbonEmerald" x1="250" y1="430" x2="465" y2="120" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#34D399" stop-opacity="0.58" />
+      <stop offset="55%" stop-color="#10B981" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#0EA5E9" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Rim & bevel gradients -->
+    <linearGradient id="outerRim" x1="40" y1="16" x2="472" y2="496" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65" />
+      <stop offset="22%" stop-color="#CBD5E1" stop-opacity="0.26" />
+      <stop offset="58%" stop-color="#334155" stop-opacity="0.18" />
+      <stop offset="85%" stop-color="#10B981" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0.42" />
+    </linearGradient>
+
+    <linearGradient id="innerBevelStroke" x1="36" y1="36" x2="476" y2="476" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.72" />
+      <stop offset="18%" stop-color="#E2E8F0" stop-opacity="0.30" />
+      <stop offset="48%" stop-color="#94A3B8" stop-opacity="0.06" />
+      <stop offset="78%" stop-color="#34D399" stop-opacity="0.16" />
+      <stop offset="100%" stop-color="#A7F3D0" stop-opacity="0.38" />
+    </linearGradient>
+
+    <!-- Magnifying glass frosted gradients -->
+    <linearGradient id="lensRingGrad" x1="120" y1="112" x2="312" y2="312" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.95" />
+      <stop offset="30%" stop-color="#E2E8F0" stop-opacity="0.62" />
+      <stop offset="68%" stop-color="#CBD5E1" stop-opacity="0.44" />
+      <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0.80" />
+    </linearGradient>
+
+    <linearGradient id="lensRingHighlight" x1="130" y1="110" x2="296" y2="296" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.96" />
+      <stop offset="45%" stop-color="#FFFFFF" stop-opacity="0.24" />
+      <stop offset="78%" stop-color="#A7F3D0" stop-opacity="0.22" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0.72" />
+    </linearGradient>
+
+    <radialGradient id="lensGlassDome" cx="35%" cy="28%" r="72%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.24" />
+      <stop offset="50%" stop-color="#7DD3FC" stop-opacity="0.08" />
+      <stop offset="100%" stop-color="#0F172A" stop-opacity="0.28" />
+    </radialGradient>
+
+    <linearGradient id="lensCrescent" x1="150" y1="134" x2="225" y2="200" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.62" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <linearGradient id="neckGrad" x1="0" y1="-16" x2="0" y2="16" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#F8FAFC" stop-opacity="0.84" />
+      <stop offset="50%" stop-color="#CBD5E1" stop-opacity="0.48" />
+      <stop offset="100%" stop-color="#6EE7B7" stop-opacity="0.58" />
+    </linearGradient>
+
+    <linearGradient id="handleGrad" x1="0" y1="-24" x2="86" y2="24" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.76" />
+      <stop offset="35%" stop-color="#CCFBF1" stop-opacity="0.48" />
+      <stop offset="75%" stop-color="#A7F3D0" stop-opacity="0.52" />
+      <stop offset="100%" stop-color="#E0F2FE" stop-opacity="0.82" />
+    </linearGradient>
+
+    <linearGradient id="handleHighlight" x1="0" y1="0" x2="72" y2="0" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.88" />
+      <stop offset="60%" stop-color="#FFFFFF" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Sparkle star gradients -->
+    <radialGradient id="starAura" cx="50%" cy="50%" r="50%">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.65" />
+      <stop offset="40%" stop-color="#BAE6FD" stop-opacity="0.28" />
+      <stop offset="100%" stop-color="#38BDF8" stop-opacity="0" />
+    </radialGradient>
+
+    <linearGradient id="starFill" x1="176" y1="168" x2="256" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" />
+      <stop offset="55%" stop-color="#F0F9FF" />
+      <stop offset="100%" stop-color="#CBD5E1" />
+    </linearGradient>
+
+    <linearGradient id="topRimGlint" x1="26" y1="164" x2="348" y2="26" gradientUnits="userSpaceOnUse">
+      <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0" />
+      <stop offset="28%" stop-color="#FFFFFF" stop-opacity="0.72" />
+      <stop offset="72%" stop-color="#FFFFFF" stop-opacity="0.24" />
+      <stop offset="100%" stop-color="#FFFFFF" stop-opacity="0" />
+    </linearGradient>
+
+    <!-- Soft vector filters -->
+    <filter id="auroraBlur" filterUnits="userSpaceOnUse" x="-120" y="-120" width="752" height="752">
+      <feGaussianBlur stdDeviation="28" />
+    </filter>
+
+    <filter id="ribbonBlur" filterUnits="userSpaceOnUse" x="-120" y="-120" width="752" height="752">
+      <feGaussianBlur stdDeviation="18" />
+    </filter>
+
+    <filter id="glassShadow" x="-25%" y="-25%" width="150%" height="150%">
+      <feDropShadow dx="0" dy="10" stdDeviation="12" flood-color="#020617" flood-opacity="0.58" />
+    </filter>
+
+    <filter id="starGlow" x="-40%" y="-40%" width="180%" height="180%">
+      <feGaussianBlur stdDeviation="3.5" result="blur" />
+      <feMerge>
+        <feMergeNode in="blur" />
+        <feMergeNode in="SourceGraphic" />
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Main Liquid Glass Squircle Tile -->
+  <g id="tile" clip-path="url(#squircleClip)">
+    <!-- Obsidian base -->
+    <use href="#squirclePath" fill="url(#bgBase)" />
+
+    <!-- Soft top-left ambient glass sheen -->
+    <use href="#squirclePath" fill="url(#topLeftGlassSheen)" />
+
+    <!-- Internal refraction glows -->
+    <g id="refraction-glows">
+      <ellipse cx="182" cy="366" rx="190" ry="130" fill="url(#cyanAurora)" filter="url(#auroraBlur)" />
+      <ellipse cx="364" cy="348" rx="185" ry="145" fill="url(#emeraldAurora)" filter="url(#auroraBlur)" />
+      <ellipse cx="420" cy="435" rx="140" ry="110" fill="url(#bottomRightMint)" filter="url(#auroraBlur)" />
+
+      <!-- Flowing glass caustic ribbons -->
+      <path d="M 38 300 C 122 388, 250 402, 368 332" stroke="url(#ribbonCyan)" stroke-width="46" stroke-linecap="round" filter="url(#ribbonBlur)" />
+      <path d="M 248 446 C 344 410, 405 310, 396 164" stroke="url(#ribbonEmerald)" stroke-width="42" stroke-linecap="round" filter="url(#ribbonBlur)" />
+      <path d="M 318 68 C 392 128, 424 220, 404 316" stroke="#38BDF8" stroke-opacity="0.14" stroke-width="26" stroke-linecap="round" filter="url(#ribbonBlur)" />
+    </g>
+
+    <!-- Subtle inner frosted bevel frame -->
+    <use href="#innerGlassPath" fill="none" stroke="url(#innerBevelStroke)" stroke-width="4" />
+    <path d="M 26 196 L 26 164 C 26 82 82 26 164 26 L 340 26" stroke="url(#topRimGlint)" stroke-width="2.2" stroke-linecap="round" />
+    <use href="#innerGlassPath" fill="none" stroke="#020617" stroke-opacity="0.34" stroke-width="10" opacity="0.20" />
+  </g>
+
+  <!-- Crisp outer glass border -->
+  <use href="#squirclePath" fill="none" stroke="url(#outerRim)" stroke-width="3.5" />
+
+  <!-- Magnifying Glass + 4-Point Sparkle Star -->
+  <g id="spark-search-mark" filter="url(#glassShadow)">
+    <!-- Handle & Neck at 45° (attached cleanly behind outer lens ring) -->
+    <g id="handle" transform="translate(216 212) rotate(45)">
+      <!-- Neck -->
+      <rect x="108" y="-15" width="44" height="30" rx="5" fill="url(#neckGrad)" />
+      <rect x="108" y="-15" width="44" height="30" rx="5" fill="none" stroke="#FFFFFF" stroke-opacity="0.52" stroke-width="1.5" />
+
+      <!-- Frosted pill handle -->
+      <rect x="142" y="-23" width="84" height="46" rx="18" fill="url(#handleGrad)" />
+      <rect x="142" y="-23" width="84" height="46" rx="18" fill="none" stroke="#FFFFFF" stroke-opacity="0.72" stroke-width="2" />
+      <!-- Top edge specular highlight on handle -->
+      <path d="M 156 -17 L 208 -17" stroke="url(#handleHighlight)" stroke-width="3.5" stroke-linecap="round" />
+      <!-- Bottom soft glass rim bounce -->
+      <path d="M 156 17 L 206 17" stroke="#A7F3D0" stroke-opacity="0.52" stroke-width="2" stroke-linecap="round" />
+    </g>
+
+    <!-- Translucent lens interior -->
+    <g id="lens-glass">
+      <circle cx="216" cy="212" r="90" fill="url(#lensGlassDome)" />
+      <!-- Curved top-left glass reflection crescent -->
+      <g clip-path="url(#lensInnerClip)">
+        <path d="M 136 196 C 142 150 176 124 222 128 C 186 144 162 172 156 208 Z" fill="url(#lensCrescent)" />
+        <ellipse cx="176" cy="158" rx="22" ry="9" transform="rotate(-38 176 158)" fill="#FFFFFF" fill-opacity="0.28" />
+        <ellipse cx="222" cy="278" rx="56" ry="26" fill="#34D399" fill-opacity="0.22" filter="url(#ribbonBlur)" />
+      </g>
+    </g>
+
+    <!-- Frosted magnifying lens ring -->
+    <g id="lens-ring">
+      <circle cx="216" cy="212" r="102" fill="none" stroke="url(#lensRingGrad)" stroke-width="24" />
+      <!-- Outer specular edge -->
+      <circle cx="216" cy="212" r="114" fill="none" stroke="url(#lensRingHighlight)" stroke-width="2.2" />
+      <!-- Inner rim highlight -->
+      <circle cx="216" cy="212" r="90" fill="none" stroke="#FFFFFF" stroke-opacity="0.62" stroke-width="1.8" />
+      <!-- Subtle top-left ring gleam -->
+      <path d="M 134 150 A 102 102 0 0 1 206 111" stroke="#FFFFFF" stroke-opacity="0.88" stroke-width="4" stroke-linecap="round" />
+      <path d="M 244 310 A 102 102 0 0 0 302 268" stroke="#FFFFFF" stroke-opacity="0.58" stroke-width="2.5" stroke-linecap="round" />
+    </g>
+
+    <!-- Centered 4-point Sparkle Star -->
+    <g id="sparkle-star">
+      <circle cx="216" cy="212" r="56" fill="url(#starAura)" />
+      <path d="M 216 164 C 220 194 234 208 264 212 C 234 216 220 230 216 260 C 212 230 198 216 168 212 C 198 208 212 194 216 164 Z"
+            fill="url(#starFill)"
+            filter="url(#starGlow)" />
+      <path d="M 216 174 C 219 196 230 207 252 212 C 230 215 219 226 216 248 C 213 226 202 215 180 212 C 202 207 213 196 216 174 Z"
+            fill="#FFFFFF"
+            fill-opacity="0.85" />
+    </g>
+  </g>
+</svg>

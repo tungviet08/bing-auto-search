@@ -69,7 +69,7 @@ pub fn fetch_latest_update() -> Option<UpdateInfo> {
     })
 }
 
-pub fn download_and_apply_update(info: &UpdateInfo, current_exe: &Path) -> Result<(), String> {
+pub fn download_update(info: &UpdateInfo, current_exe: &Path) -> Result<std::path::PathBuf, String> {
     let new_exe = current_exe.with_extension("exe.new");
     let resp = ureq::get(&info.url)
         .set("User-Agent", &format!("BingAutoSearch/{APP_VERSION}"))
@@ -79,14 +79,21 @@ pub fn download_and_apply_update(info: &UpdateInfo, current_exe: &Path) -> Resul
 
     let mut reader = resp.into_reader();
     let mut out = File::create(&new_exe).map_err(|e| e.to_string())?;
-    io::copy(&mut reader, &mut out).map_err(|e| e.to_string())?;
-    drop(out);
+    if let Err(e) = io::copy(&mut reader, &mut out) {
+        drop(out);
+        let _ = fs::remove_file(&new_exe);
+        return Err(e.to_string());
+    }
+    Ok(new_exe)
+}
 
+pub fn apply_update_script(new_exe: &Path, current_exe: &Path) -> Result<(), String> {
     let bat_path = std::env::temp_dir().join("bing_auto_search_update.bat");
     let script = format!(
-        "@echo off\r\nchcp 65001 >nul\r\nfor /L %%i in (1,1,10) do (\r\n  timeout /t 1 /nobreak >nul\r\n  move /y \"{}\" \"{}\" >nul 2>nul && goto launched\r\n)\r\n:launched\r\nstart \"\" \"{}\"\r\ndel \"%~f0\"\r\n",
+        "@echo off\r\nchcp 65001 >nul\r\nfor /L %%i in (1,1,10) do (\r\n  timeout /t 1 /nobreak >nul\r\n  move /y \"{}\" \"{}\" >nul 2>nul && goto launched\r\n)\r\ndel /q \"{}\" >nul 2>nul\r\ngoto done\r\n:launched\r\nstart \"\" \"{}\"\r\n:done\r\ndel \"%~f0\"\r\n",
         new_exe.display(),
         current_exe.display(),
+        new_exe.display(),
         current_exe.display()
     );
     fs::write(&bat_path, script).map_err(|e| e.to_string())?;
@@ -98,4 +105,16 @@ pub fn download_and_apply_update(info: &UpdateInfo, current_exe: &Path) -> Resul
         .map_err(|e| e.to_string())?;
 
     Ok(())
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_version_compares_semver() {
+        assert!(parse_version("v4.0.0") > parse_version("3.3.0"));
+        assert!(parse_version("3.10.0") > parse_version("3.9.9"));
+        assert_eq!(parse_version("V3.3.0"), vec![3, 3, 0]);
+    }
 }

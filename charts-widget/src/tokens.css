@@ -1,0 +1,96 @@
+/* Arc UI v2 tokens scoped to our chart card and portaled user menu */
+:root {
+  --surface: #FFFFFF;
+  --surface-muted: #F1F5F9;
+  --surface-raised: #FFFFFF;
+  --foreground: #0f172a;
+  --text-secondary: #475569;
+  --text-muted: #64748b;
+  --border: rgba(15, 23, 42, 0.09);
+  --border-strong: rgba(15, 23, 42, 0.16);
+  --accent: #0562ef;
+  --shadow-raised: 0 14px 36px rgba(15, 23, 42, 0.14), 0 2px 6px rgba(15, 23, 42, 0.06);
+  --space-2: 8px;
+  --space-5: 16px;
+  --text-xs: 11px;
+  --text-sm: 12px;
+  --text-base: 13px;
+  --text-3xl: 24px;
+  --leading-body: 1.35;
+  --leading-display: 1.1;
+  --tracking-body: 0;
+  --tracking-display: -0.03em;
+  --radius-control: 10px;
+  --duration-fast: 0.14s;
+  --ease-standard: cubic-bezier(0.22, 1, 0.36, 1);
+  --font-display: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+  --font-body: -apple-system, BlinkMacSystemFont, 'Plus Jakarta Sans', 'Segoe UI', system-ui, sans-serif;
+}
+
+html[data-theme="dark"] {
+  --surface: #111827;
+  --surface-muted: #1E293B;
+  --surface-raised: #161F30;
+  --foreground: #f1f5f9;
+  --text-secondary: #cbd5e1;
+  --text-muted: #94a3b8;
+  --border: rgba(255, 255, 255, 0.1);
+  --border-strong: rgba(255, 255, 255, 0.18);
+  --accent: #6ba3ff;
+  --shadow-raised: 0 18px 44px rgba(0, 0, 0, 0.45), 0 2px 8px rgba(0, 0, 0, 0.25);
+}
+
+.arc-card {
+  --accent: #0562ef;
+  position: relative;
+  display: grid;
+  gap: 10px;
+  padding: 14px 10px 10px 14px;
+  border-radius: 18px;
+  background: var(--glass-subtle, rgba(255, 255, 255, 0.5));
+  border: 1px solid var(--glass-border, rgba(15, 23, 42, 0.08));
+  box-shadow: inset 0 1px 0 var(--glass-rim, rgba(255, 255, 255, 0.6));
+}
+
+html[data-theme="dark"] .arc-card {
+  --accent: #6ba3ff;
+}
+
+.arc-toggle-bar {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  z-index: 2;
+  display: inline-flex;
+  padding: 2px;
+  border-radius: 999px;
+  background: var(--glass, rgba(15, 23, 42, 0.06));
+  border: 1px solid var(--border);
+}
+
+.arc-toggle-btn {
+  position: relative;
+  border: none;
+  background: transparent;
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 999px;
+  cursor: pointer;
+  line-height: 1;
+  transition: color 160ms cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.arc-toggle-btn[data-active="true"] {
+  color: var(--surface);
+}
+
+.arc-toggle-pill {
+  position: absolute;
+  inset: 0;
+  border-radius: 999px;
+  background: var(--foreground);
+  z-index: -1;
+}

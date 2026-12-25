@@ -1,7 +1,7 @@
 use rand::Rng;
 use serde::Deserialize;
 use std::collections::HashSet;
-use std::process::Command;
+use std::fs;
 use std::sync::atomic::{AtomicBool, Ordering};
 use std::thread;
 use std::time::Duration;
@@ -10,17 +10,16 @@ use crate::cdp::{BrowserSession, CdpClient};
 
 pub const REWARDS_DASHBOARD_URL: &str = "https://rewards.bing.com/dashboard";
 pub const REWARDS_EARN_URL: &str = "https://rewards.bing.com/earn";
+const SAMPLE_IMAGE_PNG: &[u8] = include_bytes!("../assets/favicon.png");
 
 #[derive(Deserialize)]
 struct TaskItem {
     idx: usize,
     title: String,
-    href: String,
 }
 
 #[derive(Deserialize)]
 struct QuestItem {
-    title: String,
     href: String,
     done: u32,
     total: u32,
@@ -134,7 +133,7 @@ fn collect_incomplete_tasks(client: &mut CdpClient) -> Vec<TaskItem> {
                 seen.add(key);
                 const idx = results.length;
                 link.setAttribute('data-auto-task-idx', String(idx));
-                results.push({ idx, title: text, href });
+                results.push({ idx, title: text });
             }
             return results;
         })()"#,
@@ -144,9 +143,124 @@ fn collect_incomplete_tasks(client: &mut CdpClient) -> Vec<TaskItem> {
         .unwrap_or_default()
 }
 
-fn handle_opened_tab(tab: &mut CdpClient) {
+fn is_visual_search_task(title: &str, url: &str) -> bool {
+    let t = title.to_lowercase();
+    let u = url.to_lowercase();
+    u.contains("bing.com/visualsearch")
+        || u.contains("bing.com/images")
+        || u.contains("iss=sbi")
+        || t.contains("visual search")
+        || t.contains("search by image")
+        || t.contains("tìm kiếm bằng hình ảnh")
+        || t.contains("tìm bằng hình ảnh")
+        || t.contains("bằng hình ảnh")
+}
+
+fn try_visual_search(tab: &mut CdpClient, log: &dyn Fn(String)) -> bool {
+    let tmp_path = std::env::temp_dir().join("bing_visual_search_sample.png");
+    if fs::write(&tmp_path, SAMPLE_IMAGE_PNG).is_err() {
+        return false;
+    }
+    let path_str = tmp_path.to_string_lossy().to_string();
+
+    // Bing renders #sb_fileinput immediately when the vsstreak page loads.
+    let mut uploaded = tab
+        .set_file_input("#sb_fileinput", &path_str)
+        .unwrap_or(false);
+
+    if !uploaded {
+        for sel in ["#sb_sbi", ".sb_sbi", "[aria-label*='visual search' i]", "[aria-label*='search using an image' i]", "[aria-label*='hình ảnh' i]"] {
+            if tab.click_selector(sel).unwrap_or(false) {
+                thread::sleep(Duration::from_millis(1200));
+                break;
+            }
+        }
+        uploaded = tab
+            .set_file_input("#sb_fileinput, input[type='file'][accept*='image'], input[type='file']", &path_str)
+            .unwrap_or(false);
+    }
+
+    if uploaded {
+        log("   [Visual Search] Đã tải ảnh mẫu lên để tìm kiếm.".to_string());
+        thread::sleep(Duration::from_secs(6));
+        tab.scroll_wheel(350.0);
+    } else {
+        log("   [Visual Search] Không tìm thấy ô tải ảnh lên (#sb_fileinput).".to_string());
+    }
+    let _ = fs::remove_file(&tmp_path);
+    uploaded
+}
+
+fn run_visual_search_streak(client: &mut CdpClient, stop: &AtomicBool, log: &dyn Fn(String)) -> usize {
+    if stop.load(Ordering::Relaxed) {
+        return 0;
+    }
+    let val = client.eval(
+        r#"(() => {
+            const btn = [...document.querySelectorAll('button')].find(b =>
+                /visual search|tìm kiếm trực quan|tìm kiếm bằng hình ảnh/i.test(b.innerText || '')
+            );
+            if (!btn) return { status: 'missing' };
+            const txt = (btn.innerText || '').replace(/\s+/g, ' ').trim();
+            if (/1\/1|completed|đã hoàn thành/i.test(txt) && !/0\/1/.test(txt)) {
+                return { status: 'done', txt };
+            }
+            btn.scrollIntoView({ block: 'center' });
+            btn.click();
+            return { status: 'opened', txt };
+        })()"#,
+    );
+
+    let status = val
+        .as_ref()
+        .ok()
+        .and_then(|v| v.get("status"))
+        .and_then(|s| s.as_str())
+        .unwrap_or("missing");
+
+    match status {
+        "done" => {
+            log("[Visual Search] Đã hoàn thành hôm nay (1/1).".to_string());
+            return 0;
+        }
+        "opened" => {}
+        _ => return 0,
+    }
+
+    thread::sleep(Duration::from_millis(1500));
+    let href = client
+        .eval(
+            r#"(() => {
+                const a = document.querySelector('[role="dialog"] a[href*="vsstreak"], [role="dialog"] a[href*="bing.com"]');
+                return a ? (a.getAttribute('href') || '') : '';
+            })()"#,
+        )
+        .ok()
+        .and_then(|v| v.as_str().map(String::from))
+        .filter(|s| !s.is_empty())
+        .unwrap_or_else(|| "https://www.bing.com/?features=vsstreak,vstooltip&form=ML2XES".to_string());
+
+    log("-> Đang làm: Visual Search Streak (0/1)".to_string());
+    let _ = client.navigate(&href);
+    thread::sleep(Duration::from_secs(3));
+    let ok = try_visual_search(client, log);
+    let _ = client.navigate(REWARDS_EARN_URL);
+    if ok {
+        log("   [OK] Xong: Visual Search Streak".to_string());
+        1
+    } else {
+        0
+    }
+}
+
+fn handle_opened_tab(tab: &mut CdpClient, title: &str, log: &dyn Fn(String)) {
     tab.wait_ready(Duration::from_secs(15));
     thread::sleep(Duration::from_secs(2));
+
+    let cur_url = tab.current_url();
+    if is_visual_search_task(title, &cur_url) && try_visual_search(tab, log) {
+        return;
+    }
 
     // Poll
     for sel in ["#btoption0", "#btoption1", ".bt_poll .b_cards", "input[id^='btoption']"] {
@@ -229,8 +343,12 @@ fn run_tasks_on_current_page(
         }
         log(format!("-> Đang làm: {}", item.title));
         let before_ids: HashSet<String> = session.list_targets().into_iter().map(|t| t.id).collect();
+        let origin_url = client.current_url();
         let selector = format!("a[data-auto-task-idx='{}']", item.idx);
-        let _ = client.click_selector(&selector);
+        if !client.click_selector(&selector).unwrap_or(false) {
+            log(format!("   [Bỏ qua] Không bấm được: {}", item.title));
+            continue;
+        }
 
         // Wait briefly for a new tab
         let mut new_tab: Option<(String, String)> = None;
@@ -251,7 +369,7 @@ fn run_tasks_on_current_page(
 
         if let Some((tab_id, ws_url)) = new_tab {
             if let Ok(mut tab_client) = CdpClient::connect_ws(&ws_url) {
-                handle_opened_tab(&mut tab_client);
+                handle_opened_tab(&mut tab_client, &item.title, log);
             }
             session.close_target(&tab_id);
             completed += 1;
@@ -260,9 +378,13 @@ fn run_tasks_on_current_page(
             // Same-tab navigation fallback
             thread::sleep(Duration::from_secs(3));
             if !client.current_url().contains("rewards.bing.com") {
-                handle_opened_tab(client);
-                let _ = client.navigate(&item.href);
-                let _ = client.navigate(REWARDS_DASHBOARD_URL);
+                handle_opened_tab(client, &item.title, log);
+                let back = if origin_url.is_empty() {
+                    REWARDS_DASHBOARD_URL
+                } else {
+                    origin_url.as_str()
+                };
+                let _ = client.navigate(back);
             }
             completed += 1;
             log(format!("   [OK] Xong: {}", item.title));
@@ -287,7 +409,7 @@ fn collect_incomplete_quests(client: &mut CdpClient) -> Vec<QuestItem> {
                 const total = parseInt(m[2], 10);
                 if (done >= total || seen.has(href)) continue;
                 seen.add(href);
-                results.push({ title: text, href, done, total });
+                results.push({ href, done, total });
             }
             return results;
         })()"#,
@@ -295,13 +417,6 @@ fn collect_incomplete_quests(client: &mut CdpClient) -> Vec<QuestItem> {
     val.ok()
         .and_then(|v| serde_json::from_value::<Vec<QuestItem>>(v).ok())
         .unwrap_or_default()
-}
-
-fn launch_rewards_windows_app() -> bool {
-    Command::new("explorer.exe")
-        .arg(r"shell:AppsFolder\Microsoft.24183918CCDA_8wekyb3d8bbwe!MicrosoftRewards")
-        .spawn()
-        .is_ok()
 }
 
 pub fn run_rewards_tasks(
@@ -328,6 +443,11 @@ pub fn run_rewards_tasks(
         return (total_done, account_name);
     }
 
+    total_done += run_visual_search_streak(client, stop, log);
+    if stop.load(Ordering::Relaxed) {
+        return (total_done, account_name);
+    }
+
     let quests = collect_incomplete_quests(client);
     for q in quests {
         if stop.load(Ordering::Relaxed) {
@@ -347,16 +467,20 @@ pub fn run_rewards_tasks(
             stop,
             log,
         );
-        if done_here == 0 && q.title.to_lowercase().contains("rewards app") {
-            if launch_rewards_windows_app() {
-                log(format!(
-                    "[App] Đã mở app Microsoft Rewards cho Quest ({}/{} tasks).",
-                    q.done, q.total
-                ));
-            }
-        }
         total_done += done_here;
     }
 
     (total_done, account_name)
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn detects_visual_search_tasks() {
+        assert!(is_visual_search_task("Tìm kiếm bằng hình ảnh trên Bing", "https://www.bing.com/"));
+        assert!(is_visual_search_task("Explore", "https://www.bing.com/visualsearch"));
+        assert!(!is_visual_search_task("Daily poll", "https://www.bing.com/search?q=weather"));
+    }
 }

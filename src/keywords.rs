@@ -238,3 +238,14 @@ pub fn generate_random_query(
     used.insert(fallback.clone());
     fallback
 }
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn extract_rss_titles_skips_channel_and_strips_cdata() {
+        let xml = "<rss><channel><title>Daily Trends</title><item><title><![CDATA[Rust 2026]]></title></item><item><title>Bing Rewards</title></item></channel></rss>";
+        assert_eq!(extract_rss_titles(xml), vec!["Rust 2026", "Bing Rewards"]);
+    }
+}

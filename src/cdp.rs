@@ -34,8 +34,6 @@ pub struct CdpTarget {
     pub id: String,
     #[serde(rename = "type")]
     pub kind: String,
-    #[allow(dead_code)]
-    pub url: String,
     #[serde(rename = "webSocketDebuggerUrl")]
     pub ws_url: Option<String>,
 }
@@ -47,7 +45,10 @@ pub struct CdpClient {
 
 impl CdpClient {
     pub fn connect_ws(ws_url: &str) -> Result<Self, String> {
-        let (ws, _) = connect(ws_url).map_err(|e| format!("CDP connect error: {e}"))?;
+        let (mut ws, _) = connect(ws_url).map_err(|e| format!("CDP connect error: {e}"))?;
+        if let MaybeTlsStream::Plain(stream) = ws.get_mut() {
+            let _ = stream.set_read_timeout(Some(Duration::from_secs(20)));
+        }
         Ok(Self { ws, next_id: 1 })
     }
 
@@ -236,6 +237,30 @@ impl CdpClient {
             "Input.dispatchMouseEvent",
             json!({ "type": "mouseWheel", "x": 200, "y": 300, "deltaX": 0, "deltaY": delta_y }),
         );
+    }
+
+    pub fn set_file_input(&mut self, selector: &str, file_path: &str) -> Result<bool, String> {
+        let _ = self.call("DOM.enable", json!({}));
+        let doc = self.call("DOM.getDocument", json!({ "depth": 1, "pierce": true }))?;
+        let Some(root_id) = doc
+            .get("root")
+            .and_then(|r| r.get("nodeId"))
+            .and_then(|v| v.as_i64())
+        else {
+            return Ok(false);
+        };
+        let q = self.call(
+            "DOM.querySelector",
+            json!({ "nodeId": root_id, "selector": selector }),
+        )?;
+        let Some(node_id) = q.get("nodeId").and_then(|v| v.as_i64()).filter(|&id| id > 0) else {
+            return Ok(false);
+        };
+        self.call(
+            "DOM.setFileInputFiles",
+            json!({ "files": [file_path], "nodeId": node_id }),
+        )?;
+        Ok(true)
     }
 }
 

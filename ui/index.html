@@ -5,6 +5,9 @@
   <meta name="google" content="notranslate" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bing Auto Search</title>
+  <link rel="icon" type="image/png" href="/favicon.png" />
+  <link rel="stylesheet" href="/arc-chart.css" />
+  <script defer src="/arc-chart.js"></script>
   <style>
     :root {
       color-scheme: light;
@@ -13,13 +16,13 @@
         radial-gradient(at 85% 20%, rgba(216, 200, 255, 0.48) 0%, transparent 52%),
         radial-gradient(at 50% 90%, rgba(167, 243, 208, 0.36) 0%, transparent 55%),
         linear-gradient(145deg, #EDF2F7 0%, #E2E8F0 100%);
-      --glass: rgba(255, 255, 255, 0.44);
-      --glass-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.72) 0%, rgba(255, 255, 255, 0.14) 42%, rgba(255, 255, 255, 0.0) 100%);
-      --glass-subtle: rgba(255, 255, 255, 0.38);
-      --glass-pill: rgba(255, 255, 255, 0.74);
-      --glass-border: rgba(255, 255, 255, 0.75);
-      --glass-rim: rgba(255, 255, 255, 0.96);
-      --glass-shadow: 0 28px 68px rgba(15, 23, 42, 0.12), 0 4px 16px rgba(15, 23, 42, 0.04);
+      --glass: #FFFFFF;
+      --glass-sheen: none;
+      --glass-subtle: #F1F5F9;
+      --glass-pill: #FFFFFF;
+      --glass-border: rgba(15, 23, 42, 0.10);
+      --glass-rim: transparent;
+      --glass-shadow: 0 20px 50px rgba(15, 23, 42, 0.10), 0 2px 8px rgba(15, 23, 42, 0.04);
       --text: #111827;
       --text-muted: #4B5563;
       --accent: #18181B;
@@ -29,6 +32,13 @@
       --danger-soft: rgba(220, 38, 38, 0.14);
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --spring: cubic-bezier(0.32, 1.28, 0.6, 1);
+      --fs-xs: 11px;
+      --fs-sm: 12px;
+      --fs-base: 13px;
+      --fs-md: 14px;
+      --fs-lg: 16px;
+      --fs-xl: 18px;
+      --fs-2xl: 20px;
     }
 
     html[data-theme="dark"] {
@@ -38,13 +48,13 @@
         radial-gradient(at 84% 22%, rgba(168, 85, 247, 0.16) 0%, transparent 50%),
         radial-gradient(at 52% 88%, rgba(20, 184, 166, 0.14) 0%, transparent 52%),
         linear-gradient(145deg, #070B14 0%, #0B101D 55%, #070910 100%);
-      --glass: rgba(20, 26, 38, 0.46);
-      --glass-sheen: linear-gradient(160deg, rgba(255, 255, 255, 0.15) 0%, rgba(255, 255, 255, 0.03) 38%, rgba(255, 255, 255, 0.0) 100%);
-      --glass-subtle: rgba(255, 255, 255, 0.07);
-      --glass-pill: rgba(255, 255, 255, 0.16);
-      --glass-border: rgba(255, 255, 255, 0.16);
-      --glass-rim: rgba(255, 255, 255, 0.28);
-      --glass-shadow: 0 32px 80px rgba(0, 0, 0, 0.65), 0 0 0 1px rgba(255, 255, 255, 0.06);
+      --glass: #111827;
+      --glass-sheen: none;
+      --glass-subtle: #1A2234;
+      --glass-pill: #243047;
+      --glass-border: rgba(255, 255, 255, 0.10);
+      --glass-rim: transparent;
+      --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
       --text: #F4F4F5;
       --text-muted: #A1A1AA;
       --accent: #E4E4E7;
@@ -77,6 +87,7 @@
       position: relative;
       transition: color 300ms var(--ease);
       -webkit-font-smoothing: antialiased;
+      font-variant-numeric: tabular-nums;
       user-select: none;
     }
 
@@ -90,8 +101,6 @@
       min-height: 0;
       max-height: calc(100vh - clamp(84px, 12vh, 112px));
       background: var(--glass);
-      backdrop-filter: blur(48px) saturate(210%);
-      -webkit-backdrop-filter: blur(48px) saturate(210%);
       border: 1px solid var(--glass-border);
       box-shadow:
         var(--glass-shadow),
@@ -154,12 +163,21 @@
       height: 9px;
       flex-shrink: 0;
       border-radius: 999px;
-      background: var(--accent-2);
-      transition: transform 250ms var(--ease), opacity 250ms var(--ease);
+      background: #22C55E;
+      box-shadow: 0 0 8px rgba(34, 197, 94, 0.45);
+      transition: background-color 250ms var(--ease), box-shadow 250ms var(--ease), transform 250ms var(--ease), opacity 250ms var(--ease);
     }
 
     .brand-dot.running {
-      animation: pulseDot 1.3s ease-in-out infinite;
+      background: #F59E0B;
+      box-shadow: 0 0 10px rgba(245, 158, 11, 0.65);
+      animation: pulseDot 1.2s ease-in-out infinite;
+    }
+
+    .brand-dot.error {
+      background: #EF4444;
+      box-shadow: 0 0 9px rgba(239, 68, 68, 0.55);
+      animation: none;
     }
 
     @keyframes pulseDot {
@@ -168,7 +186,7 @@
     }
 
     .brand-title {
-      font-size: 15.5px;
+      font-size: var(--fs-lg);
       font-weight: 700;
       letter-spacing: -0.025em;
       white-space: nowrap;
@@ -185,6 +203,17 @@
       border-radius: 999px;
     }
 
+    .version:empty {
+      display: none;
+    }
+
+    @media (max-width: 440px) {
+      .header {
+        flex-wrap: wrap;
+        row-gap: 10px;
+      }
+    }
+
     .header-actions {
       display: flex;
       align-items: center;
@@ -196,288 +225,11 @@
     .step-btn:focus-visible,
     .update-btn:focus-visible,
     .uiverse-neu-btn:focus-visible,
-    .uiverse-user-btn:focus-visible,
     .settings-btn:focus-visible,
-    .speed-pill:focus-visible,
-    .settings-input:focus-visible,
-    .settings-select:focus-visible,
     .settings-textarea:focus-visible,
     .modal-btn:focus-visible {
       outline: 2px solid var(--accent-2);
       outline-offset: 2px;
-    }
-
-    @property --c-color-1 { syntax: "<color>"; inherits: true; initial-value: #ffd58c; }
-    @property --c-color-2 { syntax: "<color>"; inherits: true; initial-value: #69a5ff; }
-    @property --c-color-3 { syntax: "<color>"; inherits: true; initial-value: #c29fff; }
-    @property --c-color-4 { syntax: "<color>"; inherits: true; initial-value: rgba(140, 232, 255, 0.7); }
-    @property --c-shadow { syntax: "<color>"; inherits: true; initial-value: rgba(99, 85, 255, 0.59); }
-    @property --c-shadow-inset-top { syntax: "<color>"; inherits: true; initial-value: rgba(132, 156, 255, 0.9); }
-    @property --c-shadow-inset-bottom { syntax: "<color>"; inherits: true; initial-value: rgba(62, 145, 255, 0.614); }
-    @property --c-radial-inner { syntax: "<color>"; inherits: true; initial-value: #2637a4; }
-    @property --c-radial-outer { syntax: "<color>"; inherits: true; initial-value: #5f64ea; }
-    @property --c-color { syntax: "<color>"; inherits: true; initial-value: #ffffff; }
-
-    /* From Uiverse.io by _1999 - https://uiverse.io/_1999/ordinary-owl-17
-       MIT License, Copyright (c) Ashon-G (Vashon Gonzales), _1999 (邓灯)
-       From Uiverse.io by adamgiebl - https://uiverse.io/adamgiebl/dull-kangaroo-63
-       MIT License, Copyright (c) Ashon-G (Vashon Gonzales), adamgiebl (Adam Giebl) */
-    .uiverse-user-btn {
-      --duration: 7s;
-      --easing: linear;
-      --c-color-1: #ffd58c;
-      --c-color-2: #69a5ff;
-      --c-color-3: #c29fff;
-      --c-color-4: rgba(140, 232, 255, 0.7);
-      --c-shadow: rgba(99, 85, 255, 0.59);
-      --c-shadow-inset-top: rgba(132, 156, 255, 0.9);
-      --c-shadow-inset-bottom: rgba(62, 145, 255, 0.614);
-      --c-radial-inner: #2637a4;
-      --c-radial-outer: #5f64ea;
-      --c-color: #ffffff;
-      -webkit-tap-highlight-color: transparent;
-      -webkit-appearance: none;
-      position: relative;
-      cursor: pointer;
-      border: none;
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      border-radius: 24px;
-      padding: 0;
-      margin: 0;
-      text-align: center;
-      font-family: inherit;
-      font-weight: 600;
-      font-size: 13px;
-      letter-spacing: 0.03em;
-      line-height: 1.3;
-      color: var(--c-color);
-      background: radial-gradient(
-        circle,
-        var(--c-radial-inner),
-        var(--c-radial-outer) 80%
-      );
-      box-shadow: 0 0 14px var(--c-shadow);
-      transition-property: --c-color-1, --c-color-2, --c-color-3, --c-color-4, --c-shadow, --c-shadow-inset-top, --c-shadow-inset-bottom, --c-radial-inner, --c-radial-outer, --c-color, color, box-shadow;
-      transition-duration: 450ms;
-      transition-timing-function: var(--ease);
-    }
-
-    html[data-theme="dark"] .uiverse-user-btn {
-      --c-color-1: rgba(26, 163, 255, .7);
-      --c-color-2: #1aff1a;
-      --c-color-3: #ff1a75;
-      --c-color-4: rgba(26, 232, 255, .7);
-      --c-shadow: rgba(87, 223, 255, .5);
-      --c-shadow-inset-top: rgba(52, 223, 255, .9);
-      --c-shadow-inset-bottom: rgba(215, 250, 255, .8);
-      --c-radial-inner: #15d2ff;
-      --c-radial-outer: #72faff;
-      --c-color: #0F172A;
-      letter-spacing: 0.02em;
-    }
-
-    .uiverse-user-btn:hover {
-      --duration: 1400ms;
-    }
-
-    .uiverse-user-btn:before {
-      content: '';
-      pointer-events: none;
-      position: absolute;
-      z-index: 3;
-      left: 0;
-      top: 0;
-      right: 0;
-      bottom: 0;
-      border-radius: 28px;
-      box-shadow: inset 0 3px 12px var(--c-shadow-inset-top), inset 0 -3px 4px var(--c-shadow-inset-bottom);
-    }
-
-    html[data-theme="dark"] .uiverse-user-btn:before {
-      border-radius: 24px;
-    }
-
-    .uiverse-user-wrapper {
-      -webkit-mask-image: -webkit-radial-gradient(white, black);
-      position: relative;
-      overflow: hidden;
-      border-radius: 26px;
-      min-width: 108px;
-      max-width: 170px;
-      padding: 8px 14px;
-    }
-
-    html[data-theme="dark"] .uiverse-user-wrapper {
-      border-radius: 24px;
-    }
-
-    .uiverse-user-wrapper span {
-      display: inline-block;
-      position: relative;
-      z-index: 1;
-      max-width: 142px;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-      vertical-align: middle;
-    }
-
-    .uiverse-user-wrapper .uiverse-user-circle {
-      position: absolute;
-      left: 0;
-      top: 0;
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      filter: blur(var(--blur, 8px));
-      background: var(--background, transparent);
-      transform: translate(var(--x, 0), var(--y, 0)) translateZ(0);
-    }
-
-    @media (prefers-reduced-motion: no-preference) {
-      .uiverse-user-wrapper .uiverse-user-circle {
-        animation: var(--animation, none) var(--duration) var(--easing) infinite;
-      }
-    }
-
-    .uiverse-user-wrapper .uiverse-circle-1,
-    .uiverse-user-wrapper .uiverse-circle-9,
-    .uiverse-user-wrapper .uiverse-circle-10 {
-      --background: var(--c-color-4);
-    }
-
-    .uiverse-user-wrapper .uiverse-circle-3,
-    .uiverse-user-wrapper .uiverse-circle-4 {
-      --background: var(--c-color-2);
-      --blur: 14px;
-    }
-
-    .uiverse-user-wrapper .uiverse-circle-5,
-    .uiverse-user-wrapper .uiverse-circle-6 {
-      --background: var(--c-color-3);
-      --blur: 16px;
-    }
-
-    .uiverse-user-wrapper .uiverse-circle-2,
-    .uiverse-user-wrapper .uiverse-circle-7,
-    .uiverse-user-wrapper .uiverse-circle-8,
-    .uiverse-user-wrapper .uiverse-circle-11,
-    .uiverse-user-wrapper .uiverse-circle-12 {
-      --background: var(--c-color-1);
-      --blur: 12px;
-    }
-
-    .uiverse-user-wrapper .uiverse-circle-1 { --x: 0; --y: -40px; --animation: uiverse-circle-1; }
-    .uiverse-user-wrapper .uiverse-circle-2 { --x: 92px; --y: 8px; --animation: uiverse-circle-2; }
-    .uiverse-user-wrapper .uiverse-circle-3 { --x: -12px; --y: -12px; --animation: uiverse-circle-3; }
-    .uiverse-user-wrapper .uiverse-circle-4 { --x: 80px; --y: -12px; --animation: uiverse-circle-4; }
-    .uiverse-user-wrapper .uiverse-circle-5 { --x: 12px; --y: -4px; --animation: uiverse-circle-5; }
-    .uiverse-user-wrapper .uiverse-circle-6 { --x: 56px; --y: 16px; --animation: uiverse-circle-6; }
-    .uiverse-user-wrapper .uiverse-circle-7 { --x: 8px; --y: 28px; --animation: uiverse-circle-7; }
-    .uiverse-user-wrapper .uiverse-circle-8 { --x: 28px; --y: -4px; --animation: uiverse-circle-8; }
-    .uiverse-user-wrapper .uiverse-circle-9 { --x: 20px; --y: -12px; --animation: uiverse-circle-9; }
-    .uiverse-user-wrapper .uiverse-circle-10 { --x: 64px; --y: 16px; --animation: uiverse-circle-10; }
-    .uiverse-user-wrapper .uiverse-circle-11 { --x: 4px; --y: 4px; --animation: uiverse-circle-11; }
-    .uiverse-user-wrapper .uiverse-circle-12 { --blur: 14px; --x: 52px; --y: 4px; --animation: uiverse-circle-12; }
-
-    @keyframes uiverse-circle-1 { 33% { transform: translate(0px, 16px) translateZ(0); } 66% { transform: translate(12px, 64px) translateZ(0); } }
-    @keyframes uiverse-circle-2 { 33% { transform: translate(80px, -10px) translateZ(0); } 66% { transform: translate(72px, -48px) translateZ(0); } }
-    @keyframes uiverse-circle-3 { 33% { transform: translate(20px, 12px) translateZ(0); } 66% { transform: translate(12px, 4px) translateZ(0); } }
-    @keyframes uiverse-circle-4 { 33% { transform: translate(76px, -12px) translateZ(0); } 66% { transform: translate(112px, -8px) translateZ(0); } }
-    @keyframes uiverse-circle-5 { 33% { transform: translate(84px, 28px) translateZ(0); } 66% { transform: translate(40px, -32px) translateZ(0); } }
-    @keyframes uiverse-circle-6 { 33% { transform: translate(28px, -16px) translateZ(0); } 66% { transform: translate(76px, -56px) translateZ(0); } }
-    @keyframes uiverse-circle-7 { 33% { transform: translate(8px, 28px) translateZ(0); } 66% { transform: translate(20px, -60px) translateZ(0); } }
-    @keyframes uiverse-circle-8 { 33% { transform: translate(32px, -4px) translateZ(0); } 66% { transform: translate(56px, -20px) translateZ(0); } }
-    @keyframes uiverse-circle-9 { 33% { transform: translate(20px, -12px) translateZ(0); } 66% { transform: translate(80px, -8px) translateZ(0); } }
-    @keyframes uiverse-circle-10 { 33% { transform: translate(68px, 20px) translateZ(0); } 66% { transform: translate(100px, 28px) translateZ(0); } }
-    @keyframes uiverse-circle-11 { 33% { transform: translate(4px, 4px) translateZ(0); } 66% { transform: translate(68px, 20px) translateZ(0); } }
-    @keyframes uiverse-circle-12 { 33% { transform: translate(56px, 0px) translateZ(0); } 66% { transform: translate(60px, -32px) translateZ(0); } }
-
-    /* From Uiverse.io by Creatlydev - https://uiverse.io/Creatlydev/massive-quail-70
-       MIT License, Copyright (c) Creatlydev (Samir Yangua Ruiz) */
-    .uiverse-theme-toggle {
-      position: relative;
-      background: rgba(255, 255, 255, 0.58);
-      backdrop-filter: blur(10px) saturate(1.55) brightness(1.06);
-      -webkit-backdrop-filter: blur(10px) saturate(1.55) brightness(1.06);
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      color: var(--text);
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      box-shadow:
-        0 4px 12px rgba(15, 23, 42, 0.07),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
-      line-height: 1;
-      flex-shrink: 0;
-      overflow: hidden;
-      transition: transform 200ms var(--spring), border-color 200ms var(--ease), color 240ms var(--ease);
-    }
-
-    .uiverse-theme-toggle:hover {
-      transform: scale(1.07);
-      border-color: rgba(255, 255, 255, 0.98);
-    }
-
-    html[data-theme="dark"] .uiverse-theme-toggle {
-      background: rgba(255, 255, 255, 0.14);
-      border-color: rgba(255, 255, 255, 0.25);
-      color: #e2e8f0;
-      box-shadow:
-        0 8px 24px rgba(0, 0, 0, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.38);
-    }
-
-    .uiverse-theme-toggle::after {
-      content: "";
-      position: absolute;
-      inset: -4px;
-    }
-
-    .uiverse-theme-toggle:has(.uiverse-theme-input:focus-visible) {
-      outline: 2px solid var(--accent-2);
-      outline-offset: 3px;
-    }
-
-    .uiverse-theme-input {
-      position: absolute;
-      opacity: 0;
-      width: 1px;
-      height: 1px;
-      margin: 0;
-      pointer-events: none;
-    }
-
-    .uiverse-theme-icon {
-      grid-column: 1 / 1;
-      grid-row: 1 / 1;
-      transition: transform 500ms;
-      line-height: 0.1;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-
-    .uiverse-theme-icon--moon {
-      transition-delay: 200ms;
-    }
-
-    .uiverse-theme-icon--sun {
-      transform: scale(0);
-    }
-
-    #themeSwitch:checked + .uiverse-theme-icon--moon {
-      transform: rotate(360deg) scale(0);
-    }
-
-    #themeSwitch:checked ~ .uiverse-theme-icon--sun {
-      transition-delay: 200ms;
-      transform: scale(1) rotate(360deg);
     }
 
     /* Update Banner */
@@ -490,7 +242,7 @@
       border-radius: 16px;
       background: var(--accent-soft);
       border: 1px solid rgba(20, 184, 166, 0.35);
-      font-size: 12.5px;
+      font-size: var(--fs-base);
       font-weight: 600;
       animation: slideDown 300ms var(--ease);
     }
@@ -533,8 +285,6 @@
       display: grid;
       grid-template-columns: repeat(3, 1fr);
       background: var(--glass-subtle);
-      backdrop-filter: blur(20px) saturate(180%);
-      -webkit-backdrop-filter: blur(20px) saturate(180%);
       border: 1px solid var(--glass-border);
       box-shadow:
         inset 0 1px 0 var(--glass-rim),
@@ -552,16 +302,11 @@
       left: 4px;
       width: calc((100% - 8px) / 3);
       height: calc(100% - 8px);
-      background: rgba(255, 255, 255, 0.52);
-      backdrop-filter: blur(12px) saturate(1.6) brightness(1.06);
-      -webkit-backdrop-filter: blur(12px) saturate(1.6) brightness(1.06);
+      background: #FFFFFF;
       border-radius: 999px;
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      box-shadow:
-        0 4px 16px rgba(15, 23, 42, 0.07),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.98),
-        inset 0 -1px 0 rgba(15, 23, 42, 0.04);
-      transition-property: transform, box-shadow, filter;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.08);
+      transition-property: transform, box-shadow;
       transition-duration: 380ms;
       transition-timing-function: var(--spring);
       pointer-events: none;
@@ -569,12 +314,9 @@
     }
 
     html[data-theme="dark"] .seg-indicator {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.28);
-      box-shadow:
-        0 12px 40px rgba(0, 0, 0, 0.45),
-        inset 0 1px 0 rgba(255, 255, 255, 0.45),
-        inset 0 -1px 0 rgba(0, 0, 0, 0.25);
+      background: #273248;
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.35);
     }
 
     /* Smooth Tab Stage */
@@ -583,7 +325,6 @@
       width: 100%;
       flex: 0 0 auto;
       overflow: hidden;
-      will-change: height;
       transition-property: height;
       transition-duration: 440ms;
       transition-timing-function: var(--ease);
@@ -594,6 +335,7 @@
       top: 0;
       left: 0;
       right: 0;
+      contain: layout style;
       display: flex;
       flex-direction: column;
       gap: clamp(12px, 2.2vh, 18px);
@@ -620,7 +362,7 @@
 
     .seg-btn {
       position: relative;
-      z-index: 1;
+      z-index: 3;
       border: none;
       background: transparent;
       color: #374151;
@@ -651,7 +393,7 @@
     }
 
     .mode-hint {
-      font-size: 11.5px;
+      font-size: var(--fs-sm);
       font-weight: 500;
       color: var(--text-muted);
       text-align: center;
@@ -733,6 +475,10 @@
       cursor: pointer;
     }
 
+    html[data-theme="dark"] .uiverse-switch-slider {
+      background-color: rgba(255, 255, 255, 0.24);
+    }
+
     .uiverse-switch-slider::before {
       content: '';
       display: block;
@@ -789,10 +535,8 @@
       border-radius: 100%;
       border: 1px solid rgba(255, 255, 255, 0.92);
       background: rgba(255, 255, 255, 0.58);
-      backdrop-filter: blur(10px) saturate(1.55) brightness(1.06);
-      -webkit-backdrop-filter: blur(10px) saturate(1.55) brightness(1.06);
       color: var(--text);
-      font-size: 17px;
+      font-size: var(--fs-xl);
       font-weight: 700;
       line-height: 30px;
       text-align: center;
@@ -842,8 +586,9 @@
       background: transparent;
       color: var(--text);
       font-family: inherit;
-      font-size: 15px;
-      font-weight: 700;
+      font-size: var(--fs-lg);
+      font-weight: 600;
+      letter-spacing: -0.03em;
       font-variant-numeric: tabular-nums;
       border-radius: 8px;
       transition: transform 180ms var(--spring);
@@ -894,6 +639,12 @@
 
     .uiverse-neu-btn:active {
       transform: scale(0.96);
+    }
+
+    .uiverse-neu-btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+      box-shadow: none;
     }
 
     .uiverse-neu-btn.is-running {
@@ -988,7 +739,7 @@
       display: flex;
       flex-direction: column;
       gap: 6px;
-      font-size: 12.5px;
+      font-size: var(--fs-base);
       line-height: 1.45;
       color: var(--text-muted);
       user-select: text;
@@ -1051,14 +802,16 @@
     }
 
     .stats-label {
-      font-size: 11.5px;
+      font-size: var(--fs-sm);
       font-weight: 600;
       color: var(--text-muted);
     }
 
     .stats-value {
-      font-size: 19px;
-      font-weight: 700;
+      font-size: var(--fs-2xl);
+      font-weight: 600;
+      letter-spacing: -0.03em;
+      line-height: 1.1;
       font-variant-numeric: tabular-nums;
       color: var(--text);
     }
@@ -1074,69 +827,6 @@
       align-items: center;
       justify-content: space-between;
       padding: 0 4px;
-    }
-
-    .stats-chart {
-      background: var(--glass-subtle);
-      border: 1px solid var(--glass-border);
-      box-shadow: inset 0 1px 0 var(--glass-rim);
-      border-radius: 18px;
-      padding: 10px 12px 8px;
-      display: grid;
-      grid-template-columns: repeat(7, 1fr);
-      gap: 6px;
-      align-items: end;
-      height: 88px;
-    }
-
-    .chart-col {
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      gap: 4px;
-      height: 100%;
-      justify-content: flex-end;
-    }
-
-    .chart-val {
-      font-size: 9.5px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-muted);
-      line-height: 1;
-    }
-
-    .chart-bar-wrap {
-      width: 100%;
-      flex: 1 1 auto;
-      display: flex;
-      align-items: flex-end;
-      justify-content: center;
-      min-height: 0;
-    }
-
-    .chart-bar {
-      width: 100%;
-      max-width: 18px;
-      min-height: 4px;
-      border-radius: 6px 6px 3px 3px;
-      background: linear-gradient(180deg, #10B981 0%, rgba(16, 185, 129, 0.45) 100%);
-      transition-property: height;
-      transition-duration: 320ms;
-      transition-timing-function: var(--ease);
-    }
-
-    .chart-bar.empty {
-      background: var(--glass-border);
-      opacity: 0.45;
-    }
-
-    .chart-day {
-      font-size: 9.5px;
-      font-weight: 600;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-muted);
-      line-height: 1;
     }
 
     .stats-list {
@@ -1220,8 +910,6 @@
        MIT License, Copyright (c) htwarriors108 (HT WARRIORS) */
     .uiverse-love-btn {
       background: rgba(255, 255, 255, 0.62);
-      backdrop-filter: blur(12px) saturate(1.6) brightness(1.06);
-      -webkit-backdrop-filter: blur(12px) saturate(1.6) brightness(1.06);
       position: relative;
       list-style: none;
       width: 50px;
@@ -1351,8 +1039,6 @@
       height: 50px;
       border-radius: 50%;
       background: rgba(255, 255, 255, 0.62);
-      backdrop-filter: blur(12px) saturate(1.6) brightness(1.06);
-      -webkit-backdrop-filter: blur(12px) saturate(1.6) brightness(1.06);
       border: 1px solid rgba(255, 255, 255, 0.94);
       font-weight: 600;
       display: flex;
@@ -1437,39 +1123,61 @@
       outline-offset: 3px;
     }
 
-    /* 2-step Delete Confirmation Modal */
+    /* Modals (Settings, Donate, Delete) */
     .modal-backdrop {
       position: fixed;
       inset: 0;
       z-index: 100;
-      background: rgba(0, 0, 0, 0.45);
-      backdrop-filter: blur(8px);
-      -webkit-backdrop-filter: blur(8px);
-      display: none;
+      background: rgba(15, 23, 42, 0.42);
+      display: flex;
       align-items: center;
       justify-content: center;
       padding: 20px;
       overscroll-behavior: contain;
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+      transition: opacity 200ms var(--ease), visibility 0s linear 200ms;
     }
 
     .modal-backdrop.open {
-      display: flex;
+      opacity: 1;
+      visibility: visible;
+      pointer-events: auto;
+      will-change: opacity;
+      transition: opacity 220ms var(--ease), visibility 0s linear 0s;
+    }
+
+    html[data-theme="dark"] .modal-backdrop {
+      background: rgba(0, 0, 0, 0.62);
     }
 
     .modal-card {
       width: 100%;
       max-width: 380px;
-      background: var(--glass-pill);
-      backdrop-filter: blur(30px);
-      -webkit-backdrop-filter: blur(30px);
+      background: #FFFFFF;
       border: 1px solid var(--glass-border);
       box-shadow: var(--glass-shadow);
-      border-radius: 22px;
+      border-radius: 24px;
       padding: 20px;
       display: flex;
       flex-direction: column;
       gap: 12px;
       color: var(--text);
+      opacity: 0;
+      transform: translateY(10px) scale(0.96);
+      transition: transform 180ms var(--ease), opacity 180ms var(--ease);
+    }
+
+    .modal-backdrop.open .modal-card {
+      opacity: 1;
+      transform: translateY(0) scale(1);
+      will-change: transform, opacity;
+      transition: transform 280ms var(--spring), opacity 200ms var(--ease);
+    }
+
+    html[data-theme="dark"] .modal-card {
+      background: #111827;
     }
 
     .modal-title {
@@ -1479,7 +1187,7 @@
     }
 
     .modal-body {
-      font-size: 13.5px;
+      font-size: var(--fs-md);
       line-height: 1.5;
       color: var(--text-muted);
     }
@@ -1506,15 +1214,21 @@
       cursor: pointer;
       user-select: none;
       transition-property: transform, border-color, background-color;
-      transition-duration: 0.5s;
+      transition-duration: 160ms;
     }
 
     .modal-btn:hover {
-      transform: scale(1.05);
+      transform: scale(1.02);
     }
 
     .modal-btn:active {
-      transform: scale(0.95) rotateZ(1.7deg);
+      transform: scale(0.96);
+    }
+
+    .modal-btn:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
+      pointer-events: none;
     }
 
     .modal-btn.danger {
@@ -1554,7 +1268,7 @@
     }
 
     .donate-qr-caption {
-      font-size: 12.5px;
+      font-size: var(--fs-sm);
       font-weight: 600;
       letter-spacing: 0.02em;
       color: var(--text);
@@ -1568,8 +1282,6 @@
       border-radius: 50%;
       border: 1px solid rgba(255, 255, 255, 0.92);
       background: rgba(255, 255, 255, 0.58);
-      backdrop-filter: blur(10px) saturate(1.55) brightness(1.06);
-      -webkit-backdrop-filter: blur(10px) saturate(1.55) brightness(1.06);
       box-shadow:
         0 4px 12px rgba(15, 23, 42, 0.07),
         inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
@@ -1608,9 +1320,10 @@
 
     .settings-card {
       width: 100%;
+      contain: layout style;
       max-width: min(92vw, 520px);
-      max-height: calc(100vh - clamp(24px, 6vh, 48px));
-      padding: clamp(14px, 3vw, 20px);
+      max-height: calc(100vh - clamp(40px, 6vh, 48px));
+      padding: clamp(12px, 2.6vw, 16px);
       overflow-y: auto;
       overscroll-behavior: contain;
       scrollbar-width: none;
@@ -1627,7 +1340,7 @@
       flex-direction: column;
       gap: 8px;
       padding: 10px 12px;
-      border-radius: 16px;
+      border-radius: 12px;
       background: var(--glass-subtle);
       border: 1px solid var(--glass-border);
     }
@@ -1640,9 +1353,14 @@
     }
 
     .settings-label {
-      font-size: 12.5px;
+      font-size: var(--fs-base);
       font-weight: 600;
       color: var(--text);
+    }
+
+    label.settings-label {
+      display: block;
+      cursor: pointer;
     }
 
     .settings-sub {
@@ -1655,6 +1373,11 @@
       position: relative;
       height: 36px;
       width: 100%;
+      transition: opacity 200ms var(--ease);
+    }
+
+    .notch-wrap.is-disabled {
+      opacity: 0.45;
     }
 
     .notch-wrap.notch-align-right {
@@ -1672,12 +1395,10 @@
       overflow: hidden;
       max-width: min(100%, 320px);
       border-radius: 14px;
-      background: rgba(255, 255, 255, 0.78);
-      border: 1px solid rgba(255, 255, 255, 0.94);
-      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.10), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
-      backdrop-filter: blur(26px) saturate(170%);
-      -webkit-backdrop-filter: blur(26px) saturate(170%);
-      transition: width 280ms var(--spring), height 280ms var(--spring), box-shadow 220ms var(--ease);
+      background: #F8FAFC;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.08);
+      transition: width 280ms var(--spring), height 280ms var(--spring), box-shadow 220ms var(--ease), background-color 180ms var(--ease);
     }
 
     .notch-wrap.notch-align-right .notch-shell {
@@ -1688,17 +1409,19 @@
 
     .notch-shell.is-open {
       z-index: 50;
-      box-shadow: 0 18px 42px rgba(15, 23, 42, 0.18), inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
+      background: #FFFFFF;
+      box-shadow: 0 16px 36px rgba(15, 23, 42, 0.16);
     }
 
     html[data-theme="dark"] .notch-shell {
-      background: rgba(22, 28, 42, 0.84);
-      border-color: rgba(255, 255, 255, 0.18);
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.48), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+      background: #1A2234;
+      border-color: rgba(255, 255, 255, 0.14);
+      box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
     }
 
     html[data-theme="dark"] .notch-shell.is-open {
-      box-shadow: 0 20px 48px rgba(0, 0, 0, 0.68), inset 0 1px 0 rgba(255, 255, 255, 0.26);
+      background: #161F30;
+      box-shadow: 0 18px 40px rgba(0, 0, 0, 0.6);
     }
 
     .notch-triggers {
@@ -1853,8 +1576,9 @@
       background: var(--glass);
       color: var(--text);
       font-family: inherit;
-      font-size: 12px;
+      font-size: var(--fs-sm);
       font-weight: 600;
+      font-variant-numeric: tabular-nums;
       text-align: center;
       padding: 0 2px;
       -moz-appearance: textfield;
@@ -1909,35 +1633,18 @@
       }
     }
 
-    .settings-input,
-    .settings-select,
     .settings-textarea {
       border-radius: 10px;
       border: 1px solid var(--glass-border);
       background: var(--glass);
       color: var(--text);
-      font-family: inherit;
-      font-size: 12px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: var(--fs-sm);
       padding: 6px 9px;
-    }
-
-    .settings-select option {
-      background: #ffffff;
-      color: #111827;
-    }
-
-    html[data-theme="dark"] .settings-select option {
-      background: #141a26;
-      color: #f4f4f5;
-    }
-
-    .settings-textarea {
       width: 100%;
       min-height: 76px;
       resize: vertical;
       line-height: 1.45;
-      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
-      font-size: 11.5px;
     }
 
     .settings-kw-footer {
@@ -1947,46 +1654,26 @@
       gap: 8px;
     }
 
-    /* Compact iOS Liquid Glass switch inside Settings */
-    .settings-card .uiverse-switch-slider {
-      width: 42px;
-      height: 24px;
-      padding: 3px;
-      border-radius: 999px;
-      border: 1px solid var(--glass-border);
-      background: rgba(15, 23, 42, 0.14);
-      box-shadow: inset 0 1px 2px rgba(15, 23, 42, 0.10);
-      transition: background-color 240ms var(--ease), border-color 240ms var(--ease);
+    .guide-list {
+      margin: 0;
+      padding-left: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 12px;
+      line-height: 1.45;
+      color: var(--text-muted);
     }
 
-    html[data-theme="dark"] .settings-card .uiverse-switch-slider {
-      background: rgba(255, 255, 255, 0.12);
-      box-shadow: inset 0 1px 3px rgba(0, 0, 0, 0.35);
+    .guide-list strong {
+      color: var(--text);
     }
 
-    .settings-card .uiverse-switch-slider::before {
-      width: 16px;
-      height: 16px;
-      border-radius: 50%;
-      background: #ffffff;
-      transform: translateX(0);
-      box-shadow: 0 2px 6px rgba(15, 23, 42, 0.18);
-      transition: transform 260ms var(--spring), width 160ms var(--ease);
-    }
-
-    .settings-card .uiverse-switch-checkbox:checked ~ .uiverse-switch-slider {
-      background: #34C759;
-      border-color: rgba(52, 199, 89, 0.65);
-    }
-
-    .settings-card .uiverse-switch-checkbox:checked ~ .uiverse-switch-slider::before {
-      transform: translateX(18px);
-      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.22);
-    }
-
-    .settings-card .uiverse-switch-checkbox:active ~ .uiverse-switch-slider::before,
-    .settings-card .uiverse-switch:active .uiverse-switch-slider::before {
-      transform: translateX(9px) scaleX(1.12);
+    .guide-ver {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--text);
+      margin-top: 2px;
     }
 
     @media (prefers-reduced-motion: reduce) {
@@ -1995,59 +1682,31 @@
         transition-duration: 0.01ms !important;
       }
     }
+
+    html.is-hidden-window .uiverse-user-circle,
+    html.is-hidden-window .brand-dot.running,
+    html.is-hidden-window .progress-fill.active::after,
+    html.has-modal-open .uiverse-user-circle,
+    html.has-modal-open .brand-dot.running,
+    html.has-modal-open .progress-fill.active::after {
+      animation-play-state: paused !important;
+    }
   </style>
 </head>
 <body>
   <main class="app" id="appCard">
     <header class="header">
       <div class="brand">
-        <span class="brand-dot" id="brandDot"></span>
-        <span class="brand-title">Bing Auto Search</span>
-        <span class="version" id="versionTag">v1.0.0</span>
+        <span class="brand-dot" id="brandDot" role="img" aria-label="Sẵn sàng" title="Sẵn sàng"></span>
+        <h1 class="brand-title">Bing Auto Search</h1>
+        <span class="version" id="versionTag"></span>
       </div>
-      <div class="header-actions">
-        <button class="uiverse-user-btn" id="loginBtn" type="button" title="Đăng nhập tài khoản Microsoft">
-          <div class="uiverse-user-wrapper">
-            <span id="loginLabel">Tài khoản</span>
-            <div class="uiverse-user-circle uiverse-circle-12"></div>
-            <div class="uiverse-user-circle uiverse-circle-11"></div>
-            <div class="uiverse-user-circle uiverse-circle-10"></div>
-            <div class="uiverse-user-circle uiverse-circle-9"></div>
-            <div class="uiverse-user-circle uiverse-circle-8"></div>
-            <div class="uiverse-user-circle uiverse-circle-7"></div>
-            <div class="uiverse-user-circle uiverse-circle-6"></div>
-            <div class="uiverse-user-circle uiverse-circle-5"></div>
-            <div class="uiverse-user-circle uiverse-circle-4"></div>
-            <div class="uiverse-user-circle uiverse-circle-3"></div>
-            <div class="uiverse-user-circle uiverse-circle-2"></div>
-            <div class="uiverse-user-circle uiverse-circle-1"></div>
-          </div>
-        </button>
-        <button class="settings-btn" id="settingsBtn" type="button" title="Cài đặt & Hẹn giờ" aria-label="Mở cài đặt">
-          <svg xmlns="http://www.w3.org/2000/svg" width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <circle cx="12" cy="12" r="3"></circle>
-            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
-          </svg>
-        </button>
-        <label for="themeSwitch" class="uiverse-theme-toggle" id="themeBtn" title="Đổi giao diện Sáng / Tối" aria-label="Đổi giao diện Sáng / Tối">
-          <input type="checkbox" class="uiverse-theme-input" id="themeSwitch" />
-          <div class="uiverse-theme-icon uiverse-theme-icon--moon">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
-              <path fill-rule="evenodd" d="M9.528 1.718a.75.75 0 01.162.819A8.97 8.97 0 009 6a9 9 0 009 9 8.97 8.97 0 003.463-.69.75.75 0 01.981.98 10.503 10.503 0 01-9.694 6.46c-5.799 0-10.5-4.701-10.5-10.5 0-4.368 2.667-8.112 6.46-9.694a.75.75 0 01.818.162z" clip-rule="evenodd"></path>
-            </svg>
-          </div>
-          <div class="uiverse-theme-icon uiverse-theme-icon--sun">
-            <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="currentColor" width="18" height="18">
-              <path d="M12 2.25a.75.75 0 01.75.75v2.25a.75.75 0 01-1.5 0V3a.75.75 0 01.75-.75zM7.5 12a4.5 4.5 0 119 0 4.5 4.5 0 01-9 0zM18.894 6.166a.75.75 0 00-1.06-1.06l-1.591 1.59a.75.75 0 101.06 1.061l1.591-1.59zM21.75 12a.75.75 0 01-.75.75h-2.25a.75.75 0 010-1.5H21a.75.75 0 01.75.75zM17.834 18.894a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 10-1.061 1.06l1.59 1.591zM12 18a.75.75 0 01.75.75V21a.75.75 0 01-1.5 0v-2.25A.75.75 0 0112 18zM7.758 17.303a.75.75 0 00-1.061-1.06l-1.591 1.59a.75.75 0 001.061 1.061l1.591-1.59zM6 12a.75.75 0 01-.75.75H3a.75.75 0 010-1.5h2.25A.75.75 0 016 12zM6.697 7.757a.75.75 0 001.06-1.06l-1.59-1.591a.75.75 0 00-1.061 1.06l1.59 1.591z"></path>
-            </svg>
-          </div>
-        </label>
-      </div>
+      <div class="header-actions" id="userMenuMount"></div>
     </header>
 
     <div class="update-banner" id="updateBanner">
       <span id="updateText">Có bản cập nhật mới</span>
-      <button class="update-btn" id="updateBtn">Cập nhật</button>
+      <button class="update-btn" id="updateBtn" type="button">Cập nhật</button>
     </div>
 
     <div class="mode-block">
@@ -2066,29 +1725,29 @@
           <div class="field" id="pcField">
             <div class="field-head">
               <label for="pcCount">Search PC</label>
-              <label class="uiverse-switch" aria-label="Bật hoặc tắt Search PC">
-                <input type="checkbox" class="uiverse-switch-checkbox" id="pcToggle" checked />
+              <label class="uiverse-switch">
+                <input type="checkbox" class="uiverse-switch-checkbox" id="pcToggle" aria-label="Bật hoặc tắt Search PC" checked />
                 <div class="uiverse-switch-slider"></div>
               </label>
             </div>
             <div class="stepper">
-              <button class="step-btn" type="button" data-target="pcCount" data-delta="-1">−</button>
-              <input id="pcCount" type="number" min="1" max="200" value="33" />
-              <button class="step-btn" type="button" data-target="pcCount" data-delta="1">+</button>
+              <button class="step-btn" type="button" data-target="pcCount" data-delta="-1" aria-label="Giảm lượt Search PC">−</button>
+              <input id="pcCount" type="number" inputmode="numeric" min="1" max="200" value="33" />
+              <button class="step-btn" type="button" data-target="pcCount" data-delta="1" aria-label="Tăng lượt Search PC">+</button>
             </div>
           </div>
           <div class="field" id="mobileField">
             <div class="field-head">
               <label for="mobileCount">Search Mobile</label>
-              <label class="uiverse-switch" aria-label="Bật hoặc tắt Search Mobile">
-                <input type="checkbox" class="uiverse-switch-checkbox" id="mobileToggle" checked />
+              <label class="uiverse-switch">
+                <input type="checkbox" class="uiverse-switch-checkbox" id="mobileToggle" aria-label="Bật hoặc tắt Search Mobile" checked />
                 <div class="uiverse-switch-slider"></div>
               </label>
             </div>
             <div class="stepper">
-              <button class="step-btn" type="button" data-target="mobileCount" data-delta="-1">−</button>
-              <input id="mobileCount" type="number" min="1" max="200" value="23" />
-              <button class="step-btn" type="button" data-target="mobileCount" data-delta="1">+</button>
+              <button class="step-btn" type="button" data-target="mobileCount" data-delta="-1" aria-label="Giảm lượt Search Mobile">−</button>
+              <input id="mobileCount" type="number" inputmode="numeric" min="1" max="200" value="23" />
+              <button class="step-btn" type="button" data-target="mobileCount" data-delta="1" aria-label="Tăng lượt Search Mobile">+</button>
             </div>
           </div>
         </div>
@@ -2097,12 +1756,12 @@
           <span id="ctaText">Start</span>
         </button>
 
-        <section class="status-box" id="statusBox">
+        <section class="status-box">
           <div class="progress-meta">
             <span id="phaseText" aria-live="polite">Sẵn sàng</span>
             <span id="percentText">0%</span>
           </div>
-          <div class="progress-track">
+          <div class="progress-track" id="progressTrack" role="progressbar" aria-label="Tiến độ chạy" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
             <div class="progress-fill" id="progressFill"></div>
           </div>
           <div class="log-feed" id="logFeed" role="log" aria-live="polite" aria-relevant="additions">
@@ -2116,7 +1775,7 @@
           <div class="stats-tile">
             <span class="stats-label">Hôm nay</span>
             <span class="stats-value" id="statsTodayEarned">+0 xu</span>
-            <span class="stats-sub" id="statsTotalNow">Tổng: -- pts</span>
+            <span class="stats-sub" id="statsTotalNow">Tổng: -- xu</span>
           </div>
           <div class="stats-tile">
             <span class="stats-label">Trung bình / ngày</span>
@@ -2124,7 +1783,7 @@
             <span class="stats-sub" id="statsDaysCount">0 ngày đã lưu</span>
           </div>
         </div>
-        <div class="stats-chart" id="statsChart" aria-label="Biểu đồ xu 7 ngày gần nhất"></div>
+        <div id="statsChart"></div>
         <div class="stats-toolbar">
           <span class="stats-label">Lịch sử theo ngày</span>
           <button class="modal-btn" id="syncPointsBtn" type="button">Đồng bộ xu</button>
@@ -2157,7 +1816,7 @@
       <p class="modal-body">Cảm ơn bạn đã sử dụng Bing Auto Search! Nếu thấy hữu ích, bạn có thể quét mã QR MoMo bên dưới để ủng hộ:</p>
       <div class="donate-qr-wrap">
         <div class="donate-qr-card"><svg class="donate-qr-svg" aria-label="Mã QR MoMo NGUYEN VIET TUNG" xmlns="http://www.w3.org/2000/svg" viewBox="0 0 45 45" shape-rendering="crispEdges"><path fill="#ffffff" d="M0 0h45v45H0z"/><path stroke="#111827" d="M2 2.5h7m1 0h4m1 0h3m1 0h2m2 0h1m1 0h3m6 0h1m1 0h7M2 3.5h1m5 0h1m3 0h2m3 0h2m3 0h1m1 0h1m2 0h2m1 0h1m2 0h1m2 0h1m5 0h1M2 4.5h1m1 0h3m1 0h1m1 0h1m3 0h1m1 0h2m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h4m1 0h1m1 0h3m1 0h1M2 5.5h1m1 0h3m1 0h1m2 0h1m4 0h2m4 0h1m3 0h2m2 0h1m1 0h2m2 0h1m1 0h3m1 0h1M2 6.5h1m1 0h3m1 0h1m3 0h6m1 0h1m1 0h2m2 0h5m1 0h4m1 0h1m1 0h3m1 0h1M2 7.5h1m5 0h1m1 0h2m1 0h2m1 0h2m1 0h4m1 0h1m1 0h1m3 0h1m5 0h1m5 0h1M2 8.5h7m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h1m1 0h7M13 9.5h1m2 0h1m3 0h2m3 0h1m6 0h1M2 10.5h1m1 0h1m3 0h2m1 0h3m3 0h2m1 0h1m2 0h6m1 0h4m3 0h1m2 0h1m1 0h1M6 11.5h1m2 0h2m1 0h4m1 0h2m2 0h5m1 0h1m6 0h1m3 0h1m2 0h2M2 12.5h7m4 0h2m1 0h3m1 0h4m1 0h1m2 0h3m1 0h4m3 0h2m1 0h1M2 13.5h1m3 0h2m1 0h1m2 0h1m2 0h1m3 0h1m3 0h1m2 0h2m2 0h1m4 0h2m4 0h2M2 14.5h1m1 0h1m3 0h7m1 0h1m2 0h1m2 0h6m3 0h1m1 0h1m2 0h2m1 0h2M2 15.5h1m2 0h3m3 0h1m1 0h8m1 0h1m6 0h2m1 0h1m1 0h1m1 0h2m1 0h1M4 16.5h1m1 0h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h2m1 0h2m2 0h2m1 0h5m2 0h2m1 0h3M3 17.5h1m1 0h3m5 0h1m1 0h1m1 0h1m2 0h3m1 0h1m2 0h1m11 0h1M5 18.5h1m2 0h3m1 0h1m2 0h1m2 0h1m4 0h1m1 0h4m1 0h3m1 0h1m4 0h4M4 19.5h1m6 0h3m2 0h2m1 0h4m3 0h1m3 0h1m1 0h4m4 0h1m1 0h1M2 20.5h5m1 0h1m4 0h2m1 0h1m1 0h1m2 0h1m1 0h1m1 0h5m4 0h4m1 0h2m1 0h1M2 21.5h1m1 0h2m1 0h1m2 0h2m1 0h1m1 0h1m1 0h3m1 0h1m2 0h3m3 0h1m3 0h3m1 0h2m1 0h1M2 22.5h1m1 0h2m2 0h2m2 0h2m1 0h1m2 0h2m1 0h4m1 0h2m2 0h1m1 0h3m2 0h1m2 0h3M3 23.5h2m1 0h2m2 0h1m1 0h1m1 0h3m8 0h1m4 0h1m1 0h1m2 0h1m1 0h1M3 24.5h1m1 0h1m1 0h2m1 0h3m3 0h2m1 0h2m2 0h3m1 0h9m5 0h2M2 25.5h2m1 0h3m3 0h1m1 0h1m1 0h1m2 0h1m3 0h1m1 0h1m1 0h1m2 0h1m8 0h2m1 0h1M3 26.5h1m1 0h1m2 0h1m1 0h3m1 0h1m1 0h1m2 0h2m1 0h1m2 0h1m2 0h4m1 0h1m2 0h2m1 0h1m2 0h1M2 27.5h2m1 0h2m2 0h1m1 0h3m1 0h1m2 0h1m1 0h3m2 0h1m1 0h1m1 0h3m1 0h1m1 0h2M2 28.5h2m1 0h2m1 0h3m1 0h2m4 0h3m2 0h5m1 0h2m1 0h1m1 0h5m3 0h1M3 29.5h3m1 0h1m8 0h2m3 0h1m6 0h1m5 0h5m2 0h1M3 30.5h3m2 0h2m2 0h1m1 0h1m2 0h11m1 0h5m2 0h1m1 0h2m1 0h1M3 31.5h1m1 0h3m1 0h3m1 0h3m3 0h2m7 0h5m1 0h2m6 0h1M2 32.5h4m2 0h1m3 0h1m3 0h2m1 0h4m1 0h2m1 0h1m1 0h1m3 0h1m1 0h1m1 0h2m1 0h1m1 0h1M4 33.5h4m1 0h4m3 0h1m3 0h1m6 0h2m2 0h1m1 0h1m3 0h1m1 0h1m2 0h1M2 34.5h2m1 0h2m1 0h5m1 0h2m3 0h1m1 0h3m1 0h2m1 0h13M10 35.5h1m3 0h1m1 0h2m3 0h6m4 0h1m2 0h1m3 0h3M2 36.5h7m1 0h1m1 0h4m2 0h5m2 0h10m1 0h1m1 0h2m1 0h1M2 37.5h1m5 0h1m3 0h2m4 0h1m1 0h2m3 0h1m2 0h1m1 0h1m2 0h2m3 0h1M2 38.5h1m1 0h3m1 0h1m3 0h2m4 0h4m1 0h8m3 0h5m1 0h1M2 39.5h1m1 0h3m1 0h1m2 0h3m1 0h1m1 0h1m1 0h2m2 0h1m3 0h2m1 0h2m1 0h2m4 0h2M2 40.5h1m1 0h3m1 0h1m1 0h4m1 0h1m1 0h2m3 0h2m1 0h3m1 0h2m1 0h2m1 0h1m1 0h2m1 0h3M2 41.5h1m5 0h1m8 0h4m1 0h1m2 0h2m1 0h1m6 0h2m2 0h1m1 0h1M2 42.5h7m1 0h2m2 0h6m2 0h1m2 0h1m3 0h1m1 0h3m1 0h1m2 0h5"/></svg></div>
-        <div class="donate-qr-caption">MoMo • NGUYEN VIET TUNG</div>
+        <div class="donate-qr-caption">MoMo • NGUYEN VIET TUNG • by tungviet08</div>
       </div>
       <div class="modal-actions">
         <button class="modal-btn" id="donateCloseBtn" type="button">Đóng</button>
@@ -2179,11 +1838,11 @@
       <div class="settings-section">
         <div class="settings-row">
           <div>
-            <div class="settings-label">Hẹn giờ tự chạy hằng ngày</div>
+            <label class="settings-label" for="scheduleToggle">Hẹn giờ tự chạy hằng ngày</label>
             <div class="settings-sub">Tự chạy khi app đang mở</div>
           </div>
-          <label class="uiverse-switch" aria-label="Bật hẹn giờ tự chạy">
-            <input type="checkbox" class="uiverse-switch-checkbox" id="scheduleToggle" />
+          <label class="uiverse-switch">
+            <input type="checkbox" class="uiverse-switch-checkbox" id="scheduleToggle" aria-label="Bật hẹn giờ tự chạy" />
             <div class="uiverse-switch-slider"></div>
           </label>
         </div>
@@ -2193,21 +1852,21 @@
       <div class="settings-section">
         <div class="settings-row">
           <div>
-            <div class="settings-label">Khởi động cùng Windows</div>
-            <div class="settings-sub">Tự mở app khi bật máy</div>
+            <label class="settings-label" for="autostartToggle">Khởi động cùng Windows</label>
+            <div class="settings-sub" id="autostartSub">Tự mở app khi bật máy</div>
           </div>
-          <label class="uiverse-switch" aria-label="Khởi động cùng Windows">
-            <input type="checkbox" class="uiverse-switch-checkbox" id="autostartToggle" />
+          <label class="uiverse-switch">
+            <input type="checkbox" class="uiverse-switch-checkbox" id="autostartToggle" aria-label="Khởi động cùng Windows" />
             <div class="uiverse-switch-slider"></div>
           </label>
         </div>
         <div class="settings-row">
           <div>
-            <div class="settings-label">Thông báo Windows khi xong</div>
+            <label class="settings-label" for="notifyToggle">Thông báo Windows khi xong</label>
             <div class="settings-sub">Hiện tổng xu kiếm được</div>
           </div>
-          <label class="uiverse-switch" aria-label="Thông báo Windows khi hoàn tất">
-            <input type="checkbox" class="uiverse-switch-checkbox" id="notifyToggle" checked />
+          <label class="uiverse-switch">
+            <input type="checkbox" class="uiverse-switch-checkbox" id="notifyToggle" aria-label="Thông báo Windows khi hoàn tất" checked />
             <div class="uiverse-switch-slider"></div>
           </label>
         </div>
@@ -2217,7 +1876,7 @@
         <label class="settings-label" for="customKeywordsInput">Từ khóa riêng (1 từ / dòng)</label>
         <textarea class="settings-textarea" id="customKeywordsInput" placeholder="Để trống nếu muốn dùng từ khóa xu hướng tự động..."></textarea>
         <div class="settings-kw-footer">
-          <span class="settings-sub" id="keywordsStatus">Chưa lưu</span>
+          <span class="settings-sub" id="keywordsStatus">Đang tải...</span>
           <button class="modal-btn" id="saveKeywordsBtn" type="button">Lưu từ khóa</button>
         </div>
       </div>
@@ -2228,264 +1887,70 @@
     </div>
   </div>
 
+  <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
+    <div class="modal-card settings-card">
+      <h2 class="modal-title" id="guideModalTitle">Hướng dẫn &amp; Có gì mới</h2>
+
+      <!-- WHATS_NEW: Thêm phiên bản mới lên đầu mỗi khi update -->
+      <div class="settings-section">
+        <span class="settings-label">Có gì mới</span>
+        <div class="guide-ver">v4.0.0</div>
+        <ul class="guide-list">
+          <li>Thêm tự động <strong>Visual Search Streak</strong> (tải ảnh mẫu lên Bing) trong <strong>Full Task</strong>.</li>
+          <li>Bỏ hành động tự mở app Microsoft Rewards trên Windows trong <strong>Full Task</strong>.</li>
+          <li>Nâng cấp biểu đồ thống kê <strong>Arc UI Bar Chart</strong> (chuyển đổi 7 ngày / 30 ngày, màu xanh nước, kéo rê xem chi tiết).</li>
+          <li>Gộp Tài khoản, Cài đặt, Hướng dẫn và chuyển giao diện Sáng/Tối vào <strong>User Menu</strong> gọn gàng.</li>
+          <li>Sửa luồng task cùng tab, thêm timeout CDP 20s, ghi file an toàn và sửa lỗi race auto-update.</li>
+        </ul>
+        <div class="guide-ver">v3.3.0</div>
+        <ul class="guide-list">
+          <li>Search PC/Mobile, làm Daily Set/Earn/Quests, thống kê xu và tự kiểm tra cập nhật.</li>
+        </ul>
+      </div>
+
+      <!-- GUIDE_USAGE: Hướng dẫn sử dụng nhanh -->
+      <div class="settings-section">
+        <span class="settings-label">Hướng dẫn sử dụng</span>
+        <ul class="guide-list">
+          <li>Bấm <strong>Tài khoản</strong> ở góc phải trên để đăng nhập Microsoft (chỉ cần 1 lần).</li>
+          <li>Chọn <strong>Search</strong> (chỉ chạy lượt tìm kiếm) hoặc <strong>Full Task</strong> (Search + Daily Set/Earn/Visual Search/Quests), rồi bấm <strong>Start</strong>.</li>
+          <li>Nên chạy <strong>Search Mobile</strong> riêng sau khi đã xong <strong>Full Task</strong>.</li>
+          <li>Mở tab <strong>Thống kê</strong> để xem xu theo ngày và bấm <strong>Đồng bộ xu</strong> khi muốn cập nhật ngay.</li>
+          <li>Mở <strong>Cài đặt &amp; Hẹn giờ</strong> (trong menu <strong>Tài khoản</strong> góc phải trên) để chỉnh tốc độ, hẹn giờ chạy hằng ngày, khởi động cùng Windows và từ khóa riêng.</li>
+        </ul>
+      </div>
+
+      <!-- GUIDE_NOTES: Lưu ý quan trọng -->
+      <div class="settings-section">
+        <span class="settings-label">Lưu ý</span>
+        <ul class="guide-list">
+          <li>Không mở thủ công một cửa sổ Edge khác dùng chung thư mục <code>browser_profile</code> khi app đang chạy.</li>
+          <li>Dữ liệu đăng nhập, lịch sử xu và cài đặt nằm cùng thư mục với file <code>.exe</code> (<code>browser_profile</code>, <code>points_history.json</code>, <code>settings.json</code>).</li>
+          <li>Nên đóng app bằng nút tắt cửa sổ thay vì End Task để lịch sử xu được đồng bộ đầy đủ.</li>
+          <li>Nếu Microsoft đổi giao diện Rewards, một số task có thể cần làm tay (app sẽ bỏ qua chứ không treo).</li>
+        </ul>
+      </div>
+
+      <div class="modal-actions">
+        <button class="modal-btn" id="guideCloseBtn" type="button">Đóng</button>
+      </div>
+    </div>
+  </div>
+
   <div class="modal-backdrop" id="deleteModal" role="dialog" aria-modal="true" aria-labelledby="deleteModalTitle">
     <div class="modal-card">
       <h2 class="modal-title" id="deleteModalTitle">Xóa Bing Auto Search?</h2>
-      <p class="modal-body" id="deleteModalBody">Bước 1/2: Toàn bộ dữ liệu liên quan (hồ sơ trình duyệt, shortcut, file cấu hình) sẽ được đưa vào danh sách xóa.</p>
+      <p class="modal-body" id="deleteModalBody">Bước 1/2: Toàn bộ dữ liệu liên quan (hồ sơ trình duyệt, shortcut, file cấu hình) sẽ bị xóa.</p>
       <div class="modal-actions">
         <button class="modal-btn" id="deleteCancelBtn" type="button">Hủy</button>
-        <button class="modal-btn danger" id="deleteConfirmBtn" type="button">Tiếp tục</button>
+        <button class="modal-btn danger" id="deleteConfirmBtn" type="button">Tiếp tục xóa</button>
       </div>
     </div>
   </div>
 
   <script>
-    // Aceternity UI Liquid Glass engine (Snell's-law displacement map + chromatic aberration)
-    (function initLiquidGlass() {
-      const supportsUrl =
-        typeof CSS !== 'undefined' &&
-        CSS.supports &&
-        (CSS.supports('backdrop-filter', 'url(#x)') || CSS.supports('-webkit-backdrop-filter', 'url(#x)'));
-      const reducedTransparency =
-        window.matchMedia && window.matchMedia('(prefers-reduced-transparency: reduce)').matches;
-      const ua = navigator.userAgent || '';
-      const safariLike = /Safari/.test(ua) && !/Chrome|Chromium|Edg|OPR/.test(ua);
-      if (reducedTransparency || safariLike || !supportsUrl) return;
-
-      function sdRoundedBox(px, py, halfW, halfH, r) {
-        const qx = Math.abs(px) - halfW + r;
-        const qy = Math.abs(py) - halfH + r;
-        return Math.min(Math.max(qx, qy), 0) + Math.hypot(Math.max(qx, 0), Math.max(qy, 0)) - r;
-      }
-
-      function bendFromDepth(x) {
-        const u = 1 - Math.min(1, Math.max(0, x));
-        const denom = Math.pow(1 - Math.pow(u, 4), 0.75);
-        if (denom < 1e-6) return 0;
-        const thetaI = Math.atan(Math.min(Math.pow(u, 3) / denom, 8));
-        const sinT = Math.sin(thetaI) / 1.5;
-        if (sinT >= 1) return Math.sin(thetaI);
-        return Math.sin(thetaI - Math.asin(sinT));
-      }
-
-      function buildPhiTable(bevelPx) {
-        const n = Math.max(1, Math.ceil(bevelPx));
-        const phi = new Float32Array(n + 1);
-        for (let d = 1; d <= n; d++) phi[d] = phi[d - 1] + bendFromDepth(d / n);
-        return phi;
-      }
-
-      function samplePhi(phi, depth) {
-        const max = phi.length - 1;
-        if (depth <= 0) return phi[0];
-        if (depth >= max) return phi[max];
-        const i = Math.floor(depth);
-        const f = depth - i;
-        return phi[i] * (1 - f) + phi[i + 1] * f;
-      }
-
-      function computeDisplacementData(opts) {
-        const dpr = opts.dpr ?? 1;
-        const gain = opts.gain ?? 1.35;
-        const lx = -0.55 / Math.hypot(-0.55, -0.85);
-        const ly = -0.85 / Math.hypot(-0.55, -0.85);
-
-        const W = Math.max(1, Math.round(opts.width * dpr));
-        const H = Math.max(1, Math.round(opts.height * dpr));
-        const halfW = W / 2;
-        const halfH = H / 2;
-        const r = Math.min(opts.radius * dpr, halfW, halfH);
-        const bevel = Math.max(1, opts.bevelDepth * dpr);
-        const phi = buildPhiTable(bevel);
-
-        const field = new Float32Array(W * H);
-        for (let y = 0; y < H; y++) {
-          const py = y - halfH + 0.5;
-          for (let x = 0; x < W; x++) {
-            const d = sdRoundedBox(x - halfW + 0.5, py, halfW, halfH, r);
-            field[y * W + x] = d > 0 ? 0 : samplePhi(phi, Math.min(bevel, -d));
-          }
-        }
-
-        const data = new Uint8ClampedArray(W * H * 4);
-        for (let y = 0; y < H; y++) {
-          const py = y - halfH + 0.5;
-          for (let x = 0; x < W; x++) {
-            const px = x - halfW + 0.5;
-            const i = (y * W + x) << 2;
-            const d = sdRoundedBox(px, py, halfW, halfH, r);
-            if (d > 0) {
-              data[i] = data[i + 1] = data[i + 2] = 128;
-              data[i + 3] = 0;
-              continue;
-            }
-            const x0 = Math.max(0, x - 1);
-            const x1 = Math.min(W - 1, x + 1);
-            const y0 = Math.max(0, y - 1);
-            const y1 = Math.min(H - 1, y + 1);
-            const dPhiX = (field[y * W + x1] - field[y * W + x0]) / (x1 - x0 || 1);
-            const dPhiY = (field[y1 * W + x] - field[y0 * W + x]) / (y1 - y0 || 1);
-            const dx = Math.max(-1, Math.min(1, dPhiX * gain));
-            const dy = Math.max(-1, Math.min(1, dPhiY * gain));
-
-            let specular = 0;
-            if (d >= -bevel) {
-              const gx = sdRoundedBox(px + 1, py, halfW, halfH, r) - sdRoundedBox(px - 1, py, halfW, halfH, r);
-              const gy = sdRoundedBox(px, py + 1, halfW, halfH, r) - sdRoundedBox(px, py - 1, halfW, halfH, r);
-              const len = Math.hypot(gx, gy) || 1;
-              const dot = (gx / len) * lx + (gy / len) * ly;
-              const rim = 1 - Math.min(1, -d / bevel);
-              specular = (Math.max(0, dot) + Math.max(0, -dot) * 0.35) * rim;
-            }
-            data[i] = 128 + dx * 127;
-            data[i + 1] = 128 + dy * 127;
-            data[i + 2] = Math.round(specular * 255);
-            data[i + 3] = 255;
-          }
-        }
-        return { data, width: W, height: H };
-      }
-
-      async function generateDisplacementBlobUrl(opts) {
-        const { data, width, height } = computeDisplacementData(opts);
-        const canvas = document.createElement('canvas');
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        if (!ctx) throw new Error('2d context unavailable');
-        ctx.putImageData(new ImageData(data, width, height), 0, 0);
-        const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
-        if (!blob) throw new Error('Failed to encode displacement map');
-        return URL.createObjectURL(blob);
-      }
-
-      function buildFilterSvg({ id, mapUrl, width, height, scale, aberration, frost }) {
-        const pad = Math.ceil(scale + aberration + 4);
-        const px = (pad / Math.max(1, width)) * 100;
-        const py = (pad / Math.max(1, height)) * 100;
-        const region = `x="-${px.toFixed(3)}%" y="-${py.toFixed(3)}%" width="${(100 + 2 * px).toFixed(3)}%" height="${(100 + 2 * py).toFixed(3)}%"`;
-        const map = `<feImage href="${mapUrl}" xlink:href="${mapUrl}" x="0" y="0" width="${width}" height="${height}" result="map" preserveAspectRatio="none"/>`;
-        const displace = (s, result) =>
-          `<feDisplacementMap in="SourceGraphic" in2="map" scale="${s}" xChannelSelector="R" yChannelSelector="G" result="${result}"/>`;
-        const body =
-          aberration <= 0
-            ? `${displace(scale, 'rgb')}`
-            : `${displace(scale + aberration, 'dispR')}
-  <feColorMatrix in="dispR" type="matrix" values="1 0 0 0 0  0 0 0 0 0  0 0 0 0 0  0 0 0 1 0" result="red"/>
-  ${displace(scale, 'dispG')}
-  <feColorMatrix in="dispG" type="matrix" values="0 0 0 0 0  0 1 0 0 0  0 0 0 0 0  0 0 0 1 0" result="green"/>
-  ${displace(Math.max(0, scale - aberration), 'dispB')}
-  <feColorMatrix in="dispB" type="matrix" values="0 0 0 0 0  0 0 0 0 0  0 0 1 0 0  0 0 0 1 0" result="blue"/>
-  <feBlend in="red" in2="green" mode="screen" result="rg"/>
-  <feBlend in="rg" in2="blue" mode="screen" result="rgb"/>`;
-        return `<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="0" height="0" aria-hidden="true" style="position:absolute;width:0;height:0;overflow:hidden"><filter id="${id}" color-interpolation-filters="sRGB" ${region}>${map}${body}<feGaussianBlur in="rgb" stdDeviation="${frost}"/></filter></svg>`;
-      }
-
-      let lgUid = 0;
-      function attachLiquidGlass(el, opts = {}) {
-        if (!el) return;
-        const uid = ++lgUid;
-        let currentBlob = null;
-        let holder = null;
-        let lastKey = '';
-
-        async function rebuild(w, h) {
-          if (w <= 1 || h <= 1) return;
-          if (opts.fixedSquare && Math.abs(w - h) > 4) return;
-          const key = `${w}x${h}`;
-          if (key === lastKey) return;
-          lastKey = key;
-
-          const radius = opts.radius ?? Math.round(Math.min(w, h) / 2);
-          const bevelDepth = Math.min(opts.bevelDepth ?? 14, Math.min(w, h) / 2);
-          const scale = opts.scale ?? 36;
-          const aberration = opts.aberration ?? 4;
-          const frost = opts.frost ?? 0.4;
-
-          try {
-            const mapUrl = await generateDisplacementBlobUrl({
-              width: w,
-              height: h,
-              radius: Math.min(radius, w / 2, h / 2),
-              bevelDepth,
-              dpr: Math.min(window.devicePixelRatio || 1, 2),
-            });
-            await new Promise((resolve) => {
-              const img = new Image();
-              img.onload = img.onerror = () => resolve();
-              img.src = mapUrl;
-            });
-            if (currentBlob) URL.revokeObjectURL(currentBlob);
-            currentBlob = mapUrl;
-
-            const id = `lg-${uid}-${w}x${h}-${Date.now().toString(36)}`;
-            if (!holder) {
-              holder = document.createElement('span');
-              holder.setAttribute('aria-hidden', 'true');
-              holder.style.cssText = 'position:absolute;width:0;height:0;overflow:hidden;pointer-events:none';
-              el.appendChild(holder);
-            }
-            holder.innerHTML = buildFilterSvg({ id, mapUrl, width: w, height: h, scale, aberration, frost });
-            const bf = `url(#${id}) blur(0.2px) saturate(1.65) brightness(1.06)`;
-            el.style.backdropFilter = bf;
-            el.style.webkitBackdropFilter = bf;
-          } catch {}
-        }
-
-        const ro = new ResizeObserver(([entry]) => {
-          if (!entry) return;
-          const box = entry.borderBoxSize?.[0];
-          const w = Math.max(1, Math.round(box?.inlineSize ?? entry.contentRect.width));
-          const h = Math.max(1, Math.round(box?.blockSize ?? entry.contentRect.height));
-          rebuild(w, h);
-        });
-        ro.observe(el);
-      }
-
-      function mountGlass() {
-        attachLiquidGlass(document.getElementById('segIndicator'), {
-          bevelDepth: 12,
-          scale: 20,
-          aberration: 2.5,
-          frost: 0.15,
-        });
-        document.querySelectorAll('.step-btn').forEach((btn) => {
-          attachLiquidGlass(btn, { bevelDepth: 9, scale: 14, aberration: 0, frost: 0.15 });
-        });
-        attachLiquidGlass(document.getElementById('settingsBtn'), {
-          bevelDepth: 10,
-          scale: 15,
-          aberration: 0,
-          frost: 0.15,
-        });
-        attachLiquidGlass(document.getElementById('themeBtn'), {
-          bevelDepth: 10,
-          scale: 15,
-          aberration: 0,
-          frost: 0.15,
-        });
-        attachLiquidGlass(document.getElementById('donateBtn'), {
-          bevelDepth: 12,
-          scale: 18,
-          aberration: 0,
-          frost: 0.15,
-          fixedSquare: true,
-        });
-        attachLiquidGlass(document.getElementById('deleteAppBtn'), {
-          bevelDepth: 12,
-          scale: 18,
-          aberration: 0,
-          frost: 0.15,
-          fixedSquare: true,
-        });
-      }
-
-      setTimeout(() => requestAnimationFrame(mountGlass), 300);
-    })();
-
     const html = document.documentElement;
     const appCard = document.getElementById('appCard');
-    const themeBtn = document.getElementById('themeBtn');
     const segButtons = Array.from(document.querySelectorAll('.seg-btn'));
     const segIndicator = document.getElementById('segIndicator');
     const modeHint = document.getElementById('modeHint');
@@ -2496,8 +1961,6 @@
     const pcToggle = document.getElementById('pcToggle');
     const mobileToggle = document.getElementById('mobileToggle');
     const ctaBtn = document.getElementById('ctaBtn');
-    const loginBtn = document.getElementById('loginBtn');
-    const loginLabel = document.getElementById('loginLabel');
     const brandDot = document.getElementById('brandDot');
     const phaseText = document.getElementById('phaseText');
     const percentText = document.getElementById('percentText');
@@ -2530,14 +1993,21 @@
     const statsChart = document.getElementById('statsChart');
     const syncPointsBtn = document.getElementById('syncPointsBtn');
 
-    let pcEnabled = localStorage.getItem('bing_ui_pc_on') !== 'false';
-    let mobileEnabled = localStorage.getItem('bing_ui_mobile_on') !== 'false';
+    let pcEnabled = true;
+    let mobileEnabled = true;
+
+    function updateCtaDisabled() {
+      const noSearchSelected = !isRunning && currentMode === 'search' && !pcEnabled && !mobileEnabled;
+      ctaBtn.disabled = noSearchSelected;
+      ctaBtn.title = noSearchSelected ? 'Hãy bật Search PC hoặc Search Mobile để bắt đầu' : '';
+    }
 
     function renderToggles() {
       pcToggle.checked = pcEnabled;
       pcField.classList.toggle('disabled', !pcEnabled);
       mobileToggle.checked = mobileEnabled;
       mobileField.classList.toggle('disabled', !mobileEnabled);
+      updateCtaDisabled();
     }
 
     renderToggles();
@@ -2547,8 +2017,8 @@
         return;
       }
       pcEnabled = pcToggle.checked;
-      localStorage.setItem('bing_ui_pc_on', String(pcEnabled));
       renderToggles();
+      saveSettings();
     });
     mobileToggle.addEventListener('change', () => {
       if (isRunning) {
@@ -2556,27 +2026,60 @@
         return;
       }
       mobileEnabled = mobileToggle.checked;
-      localStorage.setItem('bing_ui_mobile_on', String(mobileEnabled));
       renderToggles();
+      saveSettings();
+    });
+    [pcCount, mobileCount].forEach((inp) => {
+      inp.addEventListener('change', saveSettings);
+      inp.addEventListener('input', saveSettings);
     });
 
-    const themeSwitch = document.getElementById('themeSwitch');
+    let currentTheme = 'dark';
 
-    function setTheme(theme) {
-      html.setAttribute('data-theme', theme);
-      localStorage.setItem('bing_ui_theme', theme);
-      const isDark = theme === 'dark';
-      if (themeSwitch) {
-        themeSwitch.checked = !isDark;
-      }
+    let userMenuName = 'Tài khoản';
+    let userMenuPoints = '';
+    let userMenuStatus = 'available';
+    let lastUserMenuKey = '';
+    function focusUserMenuTrigger() {
+      const btn = document.querySelector('#userMenuMount button');
+      if (btn) btn.focus();
     }
-
-    setTheme(localStorage.getItem('bing_ui_theme') || 'dark');
-    if (themeSwitch) {
-      themeSwitch.addEventListener('change', () => {
-        setTheme(themeSwitch.checked ? 'light' : 'dark');
+    function syncUserMenu() {
+      const el = document.getElementById('userMenuMount');
+      if (!el || !window.renderArcUserMenu) return;
+      const theme = html.getAttribute('data-theme') === 'light' ? 'light' : 'dark';
+      const running = typeof isRunning !== 'undefined' ? isRunning : false;
+      const key = `${userMenuName}|${userMenuPoints}|${userMenuStatus}|${theme}|${running}`;
+      if (key === lastUserMenuKey) return;
+      lastUserMenuKey = key;
+      window.renderArcUserMenu(el, {
+        name: userMenuName,
+        subtitle: userMenuPoints ? `Tổng: ${userMenuPoints} xu` : 'Microsoft Rewards',
+        status: userMenuStatus,
+        theme,
+        running,
+        onThemeChange: (t) => {
+          setTheme(t, true);
+        },
+        onOpenSettings: () => openSettingsModal(),
+        onOpenGuide: () => openGuideModal(),
+        onLogin: async () => {
+          if (isRunning) return;
+          await fetch('/api/login', { method: 'POST' });
+          pollState();
+        },
       });
     }
+    document.addEventListener('DOMContentLoaded', syncUserMenu);
+
+    function setTheme(theme, persist = false) {
+      currentTheme = theme === 'light' ? 'light' : 'dark';
+      html.setAttribute('data-theme', currentTheme);
+      syncUserMenu();
+      if (persist) saveSettings();
+    }
+
+    setTheme('dark', false);
 
     function selectMode(mode) {
       if (isRunning || mode === currentMode) return;
@@ -2604,6 +2107,10 @@
         statsView.classList.toggle('is-hidden', !isStats);
         statsView.setAttribute('aria-hidden', String(!isStats));
         syncStageHeight(isStats ? statsView : runPanel);
+      }
+      updateCtaDisabled();
+      if (mode === 'search' || mode === 'full') {
+        saveSettings();
       }
     }
 
@@ -2706,33 +2213,74 @@
       segmentedBar.addEventListener('pointercancel', finishDrag);
     }
 
+    function applyStep(btn) {
+      if (isRunning) return;
+      const input = document.getElementById(btn.dataset.target);
+      const cur = parseInt(input.value, 10);
+      const base = Number.isNaN(cur) ? 0 : cur;
+      input.value = Math.max(0, Math.min(200, base + Number(btn.dataset.delta)));
+      input.classList.add('pop');
+      setTimeout(() => input.classList.remove('pop'), 150);
+      saveSettings();
+    }
+
     document.querySelectorAll('.step-btn').forEach(btn => {
-      btn.addEventListener('click', () => {
-        if (isRunning) return;
-        const input = document.getElementById(btn.dataset.target);
-        const cur = parseInt(input.value, 10);
-        const base = Number.isNaN(cur) ? 0 : cur;
-        input.value = Math.max(0, Math.min(200, base + Number(btn.dataset.delta)));
-        input.classList.add('pop');
-        setTimeout(() => input.classList.remove('pop'), 150);
+      let holdTimer = null;
+      let repeatTimer = null;
+      const stopHold = () => {
+        clearTimeout(holdTimer);
+        clearInterval(repeatTimer);
+        holdTimer = null;
+        repeatTimer = null;
+      };
+      btn.addEventListener('pointerdown', (e) => {
+        if (e.button !== 0 || isRunning) return;
+        e.preventDefault();
+        applyStep(btn);
+        stopHold();
+        holdTimer = setTimeout(() => {
+          repeatTimer = setInterval(() => {
+            if (isRunning) { stopHold(); return; }
+            applyStep(btn);
+          }, 75);
+        }, 350);
+      });
+      ['pointerup', 'pointerleave', 'pointercancel'].forEach(ev => btn.addEventListener(ev, stopHold));
+      btn.addEventListener('click', (e) => {
+        if (e.detail === 0) applyStep(btn);
       });
     });
 
-    function renderRunningState(running) {
+    function renderRunningState(running, phase = '') {
       isRunning = running;
-      brandDot.classList.toggle('running', running);
+      const isBusy = Boolean(running) || /đang tự cập nhật|đang khởi động lại|đang dừng|chờ bạn đăng nhập/i.test(phase);
+      const isError = !isBusy && /lỗi|chưa đồng bộ|không thể|thất bại/i.test(phase);
+      brandDot.classList.toggle('running', isBusy);
+      brandDot.classList.toggle('error', isError);
+      brandDot.title = isBusy ? 'Đang chạy tác vụ' : isError ? 'Có lỗi xảy ra' : 'Sẵn sàng';
+      brandDot.setAttribute('aria-label', brandDot.title);
       progressFill.classList.toggle('active', running);
       ctaBtn.classList.toggle('is-running', running);
+      updateCtaDisabled();
       const ctaText = document.getElementById('ctaText');
       if (ctaText) {
         ctaText.textContent = running ? 'Stop' : 'Start';
       }
     }
 
+    let hasAccount = false;
+    let isSyncingPoints = false;
+
+    function getEmptyLogHint() {
+      return hasAccount
+        ? 'Chọn chế độ rồi bấm Start.'
+        : 'Bấm nút Tài khoản góc trên để đăng nhập Microsoft trước khi chạy.';
+    }
+
     function syncLogs(logs) {
       if (!logs || logs.length === 0) {
         renderedLogIds.clear();
-        logFeed.innerHTML = '<div class="log-line muted">Chọn chế độ rồi bấm Start.</div>';
+        logFeed.innerHTML = `<div class="log-line muted">${getEmptyLogHint()}</div>`;
         return;
       }
 
@@ -2762,11 +2310,45 @@
       logFeed.scrollTop = logFeed.scrollHeight;
     }
 
-    let searchSpeed = localStorage.getItem('bing_ui_speed') || 'normal';
-    let notifyEnabled = localStorage.getItem('bing_ui_notify') !== 'false';
-    let scheduleEnabled = localStorage.getItem('bing_ui_sched_on') === 'true';
-    let scheduleTimeVal = localStorage.getItem('bing_ui_sched_time') || '08:00';
-    let scheduleModeVal = localStorage.getItem('bing_ui_sched_mode') || 'full';
+    let searchSpeed = 'normal';
+    let notifyEnabled = true;
+    let scheduleEnabled = false;
+    let scheduleTimeVal = '08:00';
+    let scheduleModeVal = 'full';
+    let settingsHydrated = false;
+    let saveSettingsTimer = null;
+
+    function buildSettingsPayload() {
+      const pcVal = parseInt(pcCount.value, 10);
+      const mobVal = parseInt(mobileCount.value, 10);
+      return {
+        theme: currentTheme,
+        last_mode: currentMode === 'full' ? 'full' : 'search',
+        pc_enabled: pcEnabled,
+        mobile_enabled: mobileEnabled,
+        pc_count: Number.isNaN(pcVal) ? 33 : Math.max(0, Math.min(200, pcVal)),
+        mobile_count: Number.isNaN(mobVal) ? 23 : Math.max(0, Math.min(200, mobVal)),
+        speed: searchSpeed,
+        notify: notifyEnabled,
+        schedule_enabled: scheduleEnabled,
+        schedule_time: scheduleTimeVal || '08:00',
+        schedule_mode: scheduleModeVal || 'full',
+      };
+    }
+
+    function saveSettings() {
+      if (!settingsHydrated) return;
+      clearTimeout(saveSettingsTimer);
+      saveSettingsTimer = setTimeout(async () => {
+        try {
+          await fetch('/api/settings', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify(buildSettingsPayload()),
+          });
+        } catch {}
+      }, 150);
+    }
 
     async function startTask(overrideMode) {
       if (isRunning) return;
@@ -2794,7 +2376,6 @@
       await startTask();
     });
 
-    const settingsBtn = document.getElementById('settingsBtn');
     const settingsModal = document.getElementById('settingsModal');
     const settingsCloseBtn = document.getElementById('settingsCloseBtn');
     const speedNotchEl = document.getElementById('speedNotch');
@@ -2860,6 +2441,7 @@
           panel.setAttribute('role', 'listbox');
           panel.setAttribute('aria-label', openItem.label || openItem.id);
 
+          const optionBtns = [];
           let focusTarget = null;
           openItem.options.forEach((opt, idx) => {
             const active = opt.id === openItem.value;
@@ -2887,6 +2469,16 @@
               openItemId = null;
               render(true, true);
             });
+            btn.addEventListener('keydown', (e) => {
+              if (e.key === 'ArrowDown' || e.key === 'ArrowRight') {
+                e.preventDefault();
+                optionBtns[(idx + 1) % optionBtns.length]?.focus();
+              } else if (e.key === 'ArrowUp' || e.key === 'ArrowLeft') {
+                e.preventDefault();
+                optionBtns[(idx - 1 + optionBtns.length) % optionBtns.length]?.focus();
+              }
+            });
+            optionBtns.push(btn);
             panel.appendChild(btn);
           });
 
@@ -3058,7 +2650,7 @@
         value: searchSpeed,
         onChange: (val) => {
           searchSpeed = val;
-          localStorage.setItem('bing_ui_speed', searchSpeed);
+          saveSettings();
         },
       }],
     });
@@ -3075,8 +2667,8 @@
           value: scheduleTimeVal,
           onChange: (val) => {
             scheduleTimeVal = val || '08:00';
-            localStorage.setItem('bing_ui_sched_time', scheduleTimeVal);
             renderModeHint();
+            saveSettings();
           },
         },
         {
@@ -3086,8 +2678,8 @@
           value: scheduleModeVal,
           onChange: (val) => {
             scheduleModeVal = val || 'full';
-            localStorage.setItem('bing_ui_sched_mode', scheduleModeVal);
             renderModeHint();
+            saveSettings();
           },
         },
       ],
@@ -3097,6 +2689,7 @@
       speedNotch.render();
       scheduleNotch.render();
       if (scheduleToggle) scheduleToggle.checked = scheduleEnabled;
+      if (scheduleNotchEl) scheduleNotchEl.classList.toggle('is-disabled', !scheduleEnabled);
       if (notifyToggle) notifyToggle.checked = notifyEnabled;
       renderModeHint();
     }
@@ -3106,17 +2699,42 @@
     if (scheduleToggle) {
       scheduleToggle.addEventListener('change', () => {
         scheduleEnabled = scheduleToggle.checked;
-        localStorage.setItem('bing_ui_sched_on', String(scheduleEnabled));
+        if (scheduleNotchEl) scheduleNotchEl.classList.toggle('is-disabled', !scheduleEnabled);
         renderModeHint();
+        saveSettings();
       });
     }
     if (notifyToggle) {
       notifyToggle.addEventListener('change', () => {
         notifyEnabled = notifyToggle.checked;
-        localStorage.setItem('bing_ui_notify', String(notifyEnabled));
+        saveSettings();
       });
     }
 
+    (async function hydrateSettings() {
+      try {
+        const res = await fetch('/api/settings');
+        const cfg = await res.json();
+        if (cfg && typeof cfg === 'object') {
+          if (cfg.theme === 'light' || cfg.theme === 'dark') setTheme(cfg.theme, false);
+          if (typeof cfg.pc_enabled === 'boolean') pcEnabled = cfg.pc_enabled;
+          if (typeof cfg.mobile_enabled === 'boolean') mobileEnabled = cfg.mobile_enabled;
+          if (typeof cfg.pc_count === 'number') pcCount.value = String(cfg.pc_count);
+          if (typeof cfg.mobile_count === 'number') mobileCount.value = String(cfg.mobile_count);
+          if (typeof cfg.speed === 'string') searchSpeed = cfg.speed;
+          if (typeof cfg.notify === 'boolean') notifyEnabled = cfg.notify;
+          if (typeof cfg.schedule_enabled === 'boolean') scheduleEnabled = cfg.schedule_enabled;
+          if (typeof cfg.schedule_time === 'string' && cfg.schedule_time) scheduleTimeVal = cfg.schedule_time;
+          if (cfg.schedule_mode === 'full' || cfg.schedule_mode === 'search') scheduleModeVal = cfg.schedule_mode;
+          if (cfg.last_mode === 'full' || cfg.last_mode === 'search') selectMode(cfg.last_mode);
+        }
+      } catch {}
+      settingsHydrated = true;
+      renderToggles();
+      renderSettingsControls();
+    })();
+
+    const autostartSub = document.getElementById('autostartSub');
     if (autostartToggle) {
       autostartToggle.addEventListener('change', async () => {
         const desired = autostartToggle.checked;
@@ -3127,9 +2745,17 @@
             body: JSON.stringify({ enabled: desired }),
           });
           const data = await res.json();
-          if (!data.ok) autostartToggle.checked = !desired;
+          if (!data.ok) {
+            autostartToggle.checked = !desired;
+            if (autostartSub) autostartSub.textContent = 'Không thể lưu vào Registry Windows';
+          } else if (autostartSub) {
+            autostartSub.textContent = desired
+              ? 'Đã bật — tự mở app khi bật máy'
+              : 'Đã tắt tự mở cùng Windows';
+          }
         } catch {
           autostartToggle.checked = !desired;
+          if (autostartSub) autostartSub.textContent = 'Không thể lưu vào Registry Windows';
         }
       });
     }
@@ -3159,8 +2785,9 @@
       renderSettingsControls();
       appCard.inert = true;
       footerBar.inert = true;
+      html.classList.add('has-modal-open');
       if (settingsModal) settingsModal.classList.add('open');
-      if (settingsCloseBtn) settingsCloseBtn.focus();
+      if (settingsCloseBtn) requestAnimationFrame(() => settingsCloseBtn.focus({ preventScroll: true }));
       try {
         const [kwRes, autoRes] = await Promise.all([
           fetch('/api/keywords'),
@@ -3180,13 +2807,15 @@
     }
 
     function closeSettingsModal() {
+      if (speedNotch.isOpen()) speedNotch.close();
+      if (scheduleNotch.isOpen()) scheduleNotch.close();
       if (settingsModal) settingsModal.classList.remove('open');
+      html.classList.remove('has-modal-open');
       appCard.inert = false;
       footerBar.inert = false;
-      if (settingsBtn) settingsBtn.focus();
+      focusUserMenuTrigger();
     }
 
-    if (settingsBtn) settingsBtn.addEventListener('click', openSettingsModal);
     if (settingsCloseBtn) settingsCloseBtn.addEventListener('click', closeSettingsModal);
     if (settingsModal) {
       settingsModal.addEventListener('click', (e) => {
@@ -3203,26 +2832,6 @@
         }
       });
     }
-
-    // Daily scheduler check every 15 seconds
-    setInterval(() => {
-      if (!scheduleEnabled || isRunning) return;
-      const now = new Date();
-      const hh = String(now.getHours()).padStart(2, '0');
-      const mm = String(now.getMinutes()).padStart(2, '0');
-      const todayKey = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
-      if (`${hh}:${mm}` === scheduleTimeVal && localStorage.getItem('bing_ui_sched_last') !== todayKey) {
-        localStorage.setItem('bing_ui_sched_last', todayKey);
-        selectMode(scheduleModeVal);
-        startTask(scheduleModeVal);
-      }
-    }, 15000);
-
-    loginBtn.addEventListener('click', async () => {
-      if (isRunning) return;
-      await fetch('/api/login', { method: 'POST' });
-      pollState();
-    });
 
     updateBtn.addEventListener('click', async () => {
       updateBtn.textContent = 'Đang tải...';
@@ -3253,20 +2862,53 @@
       deleteStep = 1;
       deleteModalTitle.textContent = 'Xóa Bing Auto Search?';
       deleteModalBody.textContent = 'Bước 1/2: Toàn bộ dữ liệu liên quan (hồ sơ trình duyệt, shortcut, file cấu hình) sẽ bị xóa.';
-      deleteConfirmBtn.textContent = 'Tiếp tục';
+      deleteConfirmBtn.textContent = 'Tiếp tục xóa';
       deleteConfirmBtn.disabled = false;
       appCard.inert = true;
       footerBar.inert = true;
+      html.classList.add('has-modal-open');
       deleteModal.classList.add('open');
-      deleteCancelBtn.focus();
+      requestAnimationFrame(() => deleteCancelBtn.focus({ preventScroll: true }));
     }
 
     function closeDeleteModal() {
       deleteStep = 0;
       deleteModal.classList.remove('open');
+      html.classList.remove('has-modal-open');
       appCard.inert = false;
       footerBar.inert = false;
       deleteAppBtn.focus();
+    }
+
+    const guideModal = document.getElementById('guideModal');
+    const guideCloseBtn = document.getElementById('guideCloseBtn');
+
+    function openGuideModal() {
+      appCard.inert = true;
+      footerBar.inert = true;
+      html.classList.add('has-modal-open');
+      guideModal.classList.add('open');
+      requestAnimationFrame(() => guideCloseBtn.focus({ preventScroll: true }));
+    }
+
+    function closeGuideModal() {
+      guideModal.classList.remove('open');
+      html.classList.remove('has-modal-open');
+      appCard.inert = false;
+      footerBar.inert = false;
+      focusUserMenuTrigger();
+    }
+
+    if (guideCloseBtn) guideCloseBtn.addEventListener('click', closeGuideModal);
+    if (guideModal) {
+      guideModal.addEventListener('click', (e) => {
+        if (e.target === guideModal) closeGuideModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && guideModal.classList.contains('open')) {
+          closeGuideModal();
+        }
+      });
     }
 
     const donateBtn = document.getElementById('donateBtn');
@@ -3276,12 +2918,14 @@
     function openDonateModal() {
       appCard.inert = true;
       footerBar.inert = true;
+      html.classList.add('has-modal-open');
       donateModal.classList.add('open');
-      donateCloseBtn.focus();
+      requestAnimationFrame(() => donateCloseBtn.focus({ preventScroll: true }));
     }
 
     function closeDonateModal() {
       donateModal.classList.remove('open');
+      html.classList.remove('has-modal-open');
       appCard.inert = false;
       footerBar.inert = false;
       donateBtn.focus();
@@ -3329,20 +2973,54 @@
       });
     }
 
+    let isClosing = false;
+    let pollTimer = null;
+    let lastHistoryKey = '';
+
+    function scheduleNextPoll() {
+      clearTimeout(pollTimer);
+      if (isClosing || document.hidden) return;
+      const delay = isRunning ? 600 : 2500;
+      pollTimer = setTimeout(pollState, delay);
+    }
+
+    function formatEta(secs) {
+      const s = Math.max(1, Math.round(secs));
+      if (s >= 60) {
+        return `~${Math.floor(s / 60)}p ${String(s % 60).padStart(2, '0')}s`;
+      }
+      return `~${s}s`;
+    }
+
     async function pollState() {
+      if (isClosing || document.hidden) return;
       try {
         const res = await fetch('/api/state');
         if (!res.ok) return;
         const data = await res.json();
         versionTag.textContent = 'v' + data.version;
+        const prevHasAccount = hasAccount;
         if (data.account_name) {
-          loginLabel.textContent = data.account_name;
+          hasAccount = true;
+          userMenuName = data.account_name;
         }
-        renderRunningState(data.running);
+        userMenuPoints = data.points || '';
+        userMenuStatus = data.running ? 'busy' : (/lỗi|chưa đồng bộ/i.test(data.phase || '') ? 'error' : 'available');
+        syncUserMenu();
+        if (hasAccount !== prevHasAccount && renderedLogIds.size === 0) {
+          syncLogs(data.logs);
+        }
+        renderRunningState(data.running, data.phase || '');
         phaseText.textContent = data.phase;
         const pct = Math.max(0, Math.min(100, Math.round(data.progress)));
-        percentText.textContent = pct + '%';
+        if (data.running && typeof data.eta_secs === 'number' && data.eta_secs > 0) {
+          percentText.textContent = `${pct}% • ${formatEta(data.eta_secs)}`;
+        } else {
+          percentText.textContent = pct + '%';
+        }
         progressFill.style.width = pct + '%';
+        const progressTrack = document.getElementById('progressTrack');
+        if (progressTrack) progressTrack.setAttribute('aria-valuenow', String(pct));
 
         if (data.update && data.update.tag) {
           if (data.phase && data.phase.startsWith('Đang tự cập nhật')) {
@@ -3356,6 +3034,7 @@
         }
 
         if (data.phase === 'Đang khởi động lại bản mới...') {
+          isClosing = true;
           window.close();
         }
 
@@ -3365,10 +3044,24 @@
         }
 
         renderHistory(data.history || [], data.points || '');
-        if (syncPointsBtn) {
-          syncPointsBtn.disabled = Boolean(data.running);
+        if (!data.running) {
+          isSyncingPoints = false;
         }
-      } catch (e) {}
+        if (syncPointsBtn) {
+          const syncing = Boolean(data.running) && (isSyncingPoints || /đồng bộ/i.test(data.phase || ''));
+          syncPointsBtn.disabled = Boolean(data.running);
+          syncPointsBtn.textContent = syncing ? 'Đang đồng bộ...' : 'Đồng bộ xu';
+        }
+      } catch (e) {
+        if (!isClosing) {
+          brandDot.classList.remove('running');
+          brandDot.classList.add('error');
+          brandDot.title = 'Mất kết nối tới ứng dụng';
+          brandDot.setAttribute('aria-label', brandDot.title);
+        }
+      } finally {
+        scheduleNextPoll();
+      }
     }
 
     function formatLocalDate(iso) {
@@ -3378,41 +3071,21 @@
 
     function renderHistory(history, currentPoints) {
       if (!statsList) return;
+      const key = `${currentPoints}|${JSON.stringify(history)}`;
+      if (key === lastHistoryKey) return;
+      lastHistoryKey = key;
       const now = new Date();
       const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const todayEntry = history.find(h => h.date === todayIso);
       statsTodayEarned.textContent = `+${todayEntry ? todayEntry.earned : 0} xu`;
-      statsTotalNow.textContent = currentPoints ? `Tổng: ${currentPoints} pts` : 'Tổng: -- pts';
+      statsTotalNow.textContent = currentPoints ? `Tổng: ${currentPoints} xu` : 'Tổng: -- xu';
 
       const totalEarned = history.reduce((acc, item) => acc + (item.earned || 0), 0);
       const avgEarned = history.length > 0 ? Math.round(totalEarned / history.length) : 0;
       statsAvgEarned.textContent = `${avgEarned} xu`;
       statsDaysCount.textContent = `${history.length} ngày đã lưu`;
 
-      if (statsChart) {
-        const byDate = new Map(history.map(h => [h.date, h.earned || 0]));
-        const days = [];
-        for (let i = 6; i >= 0; i--) {
-          const d = new Date(now);
-          d.setDate(now.getDate() - i);
-          const iso = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
-          const label = `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
-          days.push({ label, val: byDate.get(iso) || 0 });
-        }
-        const maxVal = Math.max(1, ...days.map(x => x.val));
-        statsChart.innerHTML = days.map(x => {
-          const pct = x.val > 0 ? Math.max(12, Math.round((x.val / maxVal) * 100)) : 8;
-          return `
-            <div class="chart-col" title="${x.label}: +${x.val} xu">
-              <span class="chart-val">${x.val > 0 ? x.val : ''}</span>
-              <div class="chart-bar-wrap">
-                <div class="chart-bar ${x.val > 0 ? '' : 'empty'}" style="height:${pct}%"></div>
-              </div>
-              <span class="chart-day">${x.label}</span>
-            </div>
-          `;
-        }).join('');
-      }
+      if (statsChart && window.renderArcStatsChart) window.renderArcStatsChart(statsChart, history);
 
       if (history.length === 0) {
         statsList.innerHTML = '<div class="log-line muted">Chưa có dữ liệu. Bấm Đồng bộ xu hoặc chạy Search để bắt đầu ghi nhận.</div>';
@@ -3423,7 +3096,7 @@
         <div class="stats-row">
           <span class="stats-date">${formatLocalDate(item.date)}</span>
           <span class="stats-right">
-            <span class="stats-total">${item.end_points.toLocaleString('vi-VN')} pts</span>
+            <span class="stats-total">${item.end_points.toLocaleString('vi-VN')} xu</span>
             <span class="stats-earned">+${item.earned} xu</span>
           </span>
         </div>
@@ -3433,13 +3106,23 @@
     if (syncPointsBtn) {
       syncPointsBtn.addEventListener('click', async () => {
         if (isRunning) return;
+        isSyncingPoints = true;
         syncPointsBtn.disabled = true;
+        syncPointsBtn.textContent = 'Đang đồng bộ...';
         await fetch('/api/sync-points', { method: 'POST' });
         pollState();
       });
     }
 
-    setInterval(pollState, 600);
+    document.addEventListener('visibilitychange', () => {
+      html.classList.toggle('is-hidden-window', document.hidden);
+      if (document.hidden) {
+        clearTimeout(pollTimer);
+      } else if (!isClosing) {
+        pollState();
+      }
+    });
+
     pollState();
   </script>
 </body>

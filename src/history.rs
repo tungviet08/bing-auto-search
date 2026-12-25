@@ -27,8 +27,7 @@ pub struct DailyPointsEntry {
     pub earned: i64,
 }
 
-/// Returns today's local date formatted as `YYYY-MM-DD`.
-pub fn local_date_string() -> String {
+fn local_time() -> SystemTimeWin {
     let mut st = SystemTimeWin {
         year: 0,
         month: 0,
@@ -42,7 +41,26 @@ pub fn local_date_string() -> String {
     unsafe {
         GetLocalTime(&mut st);
     }
+    st
+}
+
+/// Writes `content` to a sibling `.tmp` file then renames it into place so crashes never truncate data.
+pub fn write_atomic(path: &Path, content: &str) -> std::io::Result<()> {
+    let tmp = path.with_extension("tmp");
+    fs::write(&tmp, content)?;
+    fs::rename(&tmp, path)
+}
+
+/// Returns today's local date formatted as `YYYY-MM-DD`.
+pub fn local_date_string() -> String {
+    let st = local_time();
     format!("{:04}-{:02}-{:02}", st.year, st.month, st.day)
+}
+
+/// Returns current local time formatted as `HH:MM`.
+pub fn local_hhmm_string() -> String {
+    let st = local_time();
+    format!("{:02}:{:02}", st.hour, st.minute)
 }
 
 /// Parses a formatted points string like `"12,345"` or `"12.345"` into `u64`.
@@ -112,7 +130,31 @@ pub fn record_points_with_today(
     list.truncate(90);
 
     if let Ok(json) = serde_json::to_string_pretty(&list) {
-        let _ = fs::write(path, json);
+        let _ = write_atomic(path, &json);
     }
     list
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn parse_points_handles_separators_and_empty() {
+        assert_eq!(parse_points_u64("12,345"), Some(12345));
+        assert_eq!(parse_points_u64("10.351 pts"), Some(10351));
+        assert_eq!(parse_points_u64("  "), None);
+    }
+
+    #[test]
+    fn record_points_persists_today_earned() {
+        let path = std::env::temp_dir().join(format!("bing_hist_test_{}.json", std::process::id()));
+        let _ = fs::remove_file(&path);
+        let list = record_points_with_today(&path, 5000, Some(533));
+        assert_eq!(list.len(), 1);
+        assert_eq!(list[0].end_points, 5000);
+        assert_eq!(list[0].start_points, 4467);
+        assert_eq!(list[0].earned, 533);
+        let _ = fs::remove_file(&path);
+    }
 }

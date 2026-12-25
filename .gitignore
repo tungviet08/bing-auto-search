@@ -1,10 +1,10 @@
 .agents/
-.venv/
 .ui_profile/
 browser_profile/
-build/
 dist/
 target/
-__pycache__/
-*.pyc
-*.spec
+settings.json
+points_history.json
+used_keywords.txt
+keywords.txt
+charts-widget/node_modules/
