@@ -1,5 +1,5 @@
 .figure { display: grid; min-width: 0; gap: var(--space-5); margin: 0; color: var(--foreground); }
-.header { display: grid; min-width: 0; gap: 2px; }
+.header { display: grid; min-width: 0; gap: 2px; padding-inline-end: 184px; }
 .kind, .when { display: block; min-height: calc(1em * var(--leading-body)); font-size: var(--text-sm); line-height: var(--leading-body); }
 .kind { color: var(--text-secondary); }
 .when { color: var(--text-muted); }

@@ -1,6 +1,7 @@
 .agents/
 .ui_profile/
 browser_profile/
+mobile_profile/
 dist/
 target/
 settings.json

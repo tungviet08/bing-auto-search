@@ -56,11 +56,71 @@ html[data-theme="dark"] .arc-card {
   --accent: #6ba3ff;
 }
 
-.arc-toggle-bar {
+.arc-top-right {
   position: absolute;
   top: 12px;
   right: 12px;
   z-index: 2;
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 5px;
+}
+
+.arc-top-controls {
+  display: flex;
+  flex-direction: row;
+  align-items: center;
+  gap: 8px;
+}
+
+.arc-delta-note {
+  font-size: 11px;
+  line-height: 1.2;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.arc-delta {
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  line-height: 1;
+  padding: 4px 8px;
+  border-radius: 999px;
+  border: 1px solid var(--border);
+  background: var(--surface-muted);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.arc-delta--up {
+  color: #059669;
+  background: rgba(16, 185, 129, 0.12);
+  border-color: rgba(16, 185, 129, 0.28);
+}
+
+.arc-delta--down {
+  color: #dc2626;
+  background: rgba(239, 68, 68, 0.12);
+  border-color: rgba(239, 68, 68, 0.28);
+}
+
+html[data-theme="dark"] .arc-delta--up {
+  color: #34d399;
+  background: rgba(16, 185, 129, 0.14);
+  border-color: rgba(16, 185, 129, 0.30);
+}
+
+html[data-theme="dark"] .arc-delta--down {
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.14);
+  border-color: rgba(239, 68, 68, 0.30);
+}
+
+.arc-toggle-bar {
+  position: relative;
+  isolation: isolate;
   display: inline-flex;
   padding: 2px;
   border-radius: 999px;
@@ -76,7 +136,8 @@ html[data-theme="dark"] .arc-card {
   font-family: inherit;
   font-size: 11px;
   font-weight: 600;
-  padding: 5px 10px;
+  padding: 6.5px 10px;
+  min-height: 24px;
   border-radius: 999px;
   cursor: pointer;
   line-height: 1;

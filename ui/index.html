@@ -19,7 +19,6 @@
       --glass: #FFFFFF;
       --glass-sheen: none;
       --glass-subtle: #F1F5F9;
-      --glass-pill: #FFFFFF;
       --glass-border: rgba(15, 23, 42, 0.10);
       --glass-rim: transparent;
       --glass-shadow: 0 20px 50px rgba(15, 23, 42, 0.10), 0 2px 8px rgba(15, 23, 42, 0.04);
@@ -29,10 +28,8 @@
       --accent-2: #27272A;
       --accent-soft: rgba(24, 24, 27, 0.10);
       --danger: #DC2626;
-      --danger-soft: rgba(220, 38, 38, 0.14);
       --ease: cubic-bezier(0.22, 1, 0.36, 1);
       --spring: cubic-bezier(0.32, 1.28, 0.6, 1);
-      --fs-xs: 11px;
       --fs-sm: 12px;
       --fs-base: 13px;
       --fs-md: 14px;
@@ -51,7 +48,6 @@
       --glass: #111827;
       --glass-sheen: none;
       --glass-subtle: #1A2234;
-      --glass-pill: #243047;
       --glass-border: rgba(255, 255, 255, 0.10);
       --glass-rim: transparent;
       --glass-shadow: 0 24px 60px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(255, 255, 255, 0.06);
@@ -61,7 +57,6 @@
       --accent-2: #F4F4F5;
       --accent-soft: rgba(255, 255, 255, 0.14);
       --danger: #F87171;
-      --danger-soft: rgba(248, 113, 113, 0.18);
     }
 
     * {
@@ -225,7 +220,6 @@
     .step-btn:focus-visible,
     .update-btn:focus-visible,
     .uiverse-neu-btn:focus-visible,
-    .settings-btn:focus-visible,
     .settings-textarea:focus-visible,
     .modal-btn:focus-visible {
       outline: 2px solid var(--accent-2);
@@ -801,6 +795,58 @@
       gap: 4px;
     }
 
+    .stats-tile-btn {
+      width: 100%;
+      text-align: left;
+      font-family: inherit;
+      color: inherit;
+      cursor: pointer;
+      transition: background-color 160ms var(--ease), border-color 160ms var(--ease), transform 140ms var(--ease);
+    }
+
+    .stats-tile-btn:hover {
+      border-color: var(--accent-2);
+    }
+
+    .stats-tile-btn:active {
+      transform: scale(0.985);
+    }
+
+    .stats-tile-btn:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
+    }
+
+    #goalCustomPanel {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .goal-input {
+      width: 100%;
+      font-family: inherit;
+      font-size: var(--fs-md);
+      font-weight: 600;
+      font-variant-numeric: tabular-nums;
+      color: var(--text);
+      background: var(--glass-subtle);
+      border: 1px solid var(--glass-border);
+      border-radius: 12px;
+      padding: 10px 12px;
+    }
+
+    .goal-input::-webkit-inner-spin-button,
+    .goal-input::-webkit-outer-spin-button {
+      -webkit-appearance: none;
+      margin: 0;
+    }
+
+    .goal-input:focus-visible {
+      outline: 2px solid var(--accent-2);
+      outline-offset: 2px;
+    }
+
     .stats-label {
       font-size: var(--fs-sm);
       font-weight: 600;
@@ -1192,6 +1238,22 @@
       color: var(--text-muted);
     }
 
+    .guide-updated-banner {
+      font-size: var(--fs-sm);
+      font-weight: 600;
+      color: #059669;
+      background: rgba(16, 185, 129, 0.12);
+      border: 1px solid rgba(16, 185, 129, 0.28);
+      border-radius: 12px;
+      padding: 8px 12px;
+    }
+
+    html[data-theme="dark"] .guide-updated-banner {
+      color: #34d399;
+      background: rgba(16, 185, 129, 0.14);
+      border-color: rgba(16, 185, 129, 0.30);
+    }
+
     .modal-actions {
       display: flex;
       justify-content: flex-end;
@@ -1274,50 +1336,7 @@
       color: var(--text);
     }
 
-    /* Settings Button & Modal Controls */
-    .settings-btn {
-      position: relative;
-      width: 36px;
-      height: 36px;
-      border-radius: 50%;
-      border: 1px solid rgba(255, 255, 255, 0.92);
-      background: rgba(255, 255, 255, 0.58);
-      box-shadow:
-        0 4px 12px rgba(15, 23, 42, 0.07),
-        inset 0 1.5px 0 rgba(255, 255, 255, 0.98);
-      color: var(--text);
-      display: grid;
-      place-items: center;
-      cursor: pointer;
-      overflow: hidden;
-      transition: transform 200ms var(--spring), border-color 200ms var(--ease);
-    }
-
-    html[data-theme="dark"] .settings-btn {
-      background: rgba(255, 255, 255, 0.14);
-      border-color: rgba(255, 255, 255, 0.25);
-      box-shadow:
-        0 8px 24px rgba(0, 0, 0, 0.35),
-        inset 0 1px 0 rgba(255, 255, 255, 0.38);
-    }
-
-    .settings-btn:hover {
-      transform: scale(1.07);
-      border-color: rgba(255, 255, 255, 0.85);
-    }
-
-    .settings-btn:active {
-      transform: scale(0.95);
-    }
-
-    .settings-btn svg {
-      transition: transform 360ms var(--ease);
-    }
-
-    .settings-btn:hover svg {
-      transform: rotate(35deg);
-    }
-
+    /* Settings Modal Controls */
     .settings-card {
       width: 100%;
       contain: layout style;
@@ -1777,11 +1796,11 @@
             <span class="stats-value" id="statsTodayEarned">+0 xu</span>
             <span class="stats-sub" id="statsTotalNow">Tổng: -- xu</span>
           </div>
-          <div class="stats-tile">
-            <span class="stats-label">Trung bình / ngày</span>
-            <span class="stats-value" id="statsAvgEarned">0 xu</span>
-            <span class="stats-sub" id="statsDaysCount">0 ngày đã lưu</span>
-          </div>
+          <button class="stats-tile stats-tile-btn" id="goalTileBtn" type="button" aria-haspopup="dialog" aria-label="Cài đặt mục tiêu xu">
+            <span class="stats-label">Mục tiêu</span>
+            <span class="stats-value" id="statsGoalEta">Chưa đặt</span>
+            <span class="stats-sub" id="statsGoalSub">Bấm để đặt mục tiêu</span>
+          </button>
         </div>
         <div id="statsChart"></div>
         <div class="stats-toolbar">
@@ -1870,6 +1889,16 @@
             <div class="uiverse-switch-slider"></div>
           </label>
         </div>
+        <div class="settings-row">
+          <div>
+            <label class="settings-label" for="backgroundToggle">Chạy nền (ẩn cửa sổ Edge)</label>
+            <div class="settings-sub">Đẩy cửa sổ Edge ra ngoài màn hình khi chạy</div>
+          </div>
+          <label class="uiverse-switch">
+            <input type="checkbox" class="uiverse-switch-checkbox" id="backgroundToggle" aria-label="Chạy nền ẩn cửa sổ Edge" />
+            <div class="uiverse-switch-slider"></div>
+          </label>
+        </div>
       </div>
 
       <div class="settings-section">
@@ -1890,21 +1919,25 @@
   <div class="modal-backdrop" id="guideModal" role="dialog" aria-modal="true" aria-labelledby="guideModalTitle">
     <div class="modal-card settings-card">
       <h2 class="modal-title" id="guideModalTitle">Hướng dẫn &amp; Có gì mới</h2>
+      <div class="guide-updated-banner" id="guideUpdatedBanner" hidden></div>
 
       <!-- WHATS_NEW: Thêm phiên bản mới lên đầu mỗi khi update -->
       <div class="settings-section">
         <span class="settings-label">Có gì mới</span>
+        <div class="guide-ver">v4.1.0</div>
+        <ul class="guide-list">
+          <li>Thêm mục <strong>Mục tiêu xu</strong> tự đặt, tính số ngày còn lại để đạt mục tiêu.</li>
+          <li>Hiện thêm <strong>% tăng/giảm</strong> khi xem biểu đồ 7 ngày và 30 ngày.</li>
+          <li>Thêm chế độ <strong>Chạy nền</strong>: thu nhỏ hoặc ẩn cửa sổ trình duyệt mà vẫn chạy bình thường.</li>
+          <li>Cải thiện độ ổn định cho <strong>Search Mobile</strong> (dùng Chrome riêng nếu máy có cài).</li>
+          <li>Tự hiện thông báo này 1 lần sau khi cập nhật và đổi <strong>logo mới</strong>.</li>
+        </ul>
         <div class="guide-ver">v4.0.0</div>
         <ul class="guide-list">
-          <li>Thêm tự động <strong>Visual Search Streak</strong> (tải ảnh mẫu lên Bing) trong <strong>Full Task</strong>.</li>
-          <li>Bỏ hành động tự mở app Microsoft Rewards trên Windows trong <strong>Full Task</strong>.</li>
-          <li>Nâng cấp biểu đồ thống kê <strong>Arc UI Bar Chart</strong> (chuyển đổi 7 ngày / 30 ngày, màu xanh nước, kéo rê xem chi tiết).</li>
-          <li>Gộp Tài khoản, Cài đặt, Hướng dẫn và chuyển giao diện Sáng/Tối vào <strong>User Menu</strong> gọn gàng.</li>
-          <li>Sửa luồng task cùng tab, thêm timeout CDP 20s, ghi file an toàn và sửa lỗi race auto-update.</li>
-        </ul>
-        <div class="guide-ver">v3.3.0</div>
-        <ul class="guide-list">
-          <li>Search PC/Mobile, làm Daily Set/Earn/Quests, thống kê xu và tự kiểm tra cập nhật.</li>
+          <li>Tự làm nhiệm vụ <strong>tìm kiếm bằng hình ảnh</strong> trong <strong>Full Task</strong>.</li>
+          <li>Biểu đồ xu mới dễ xem hơn (chuyển 7 ngày / 30 ngày, rê chuột xem từng ngày).</li>
+          <li>Gộp Tài khoản, Cài đặt, Hướng dẫn và Sáng/Tối vào 1 menu gọn ở góc trên.</li>
+          <li>Giao diện phẳng nhẹ và mượt hơn.</li>
         </ul>
       </div>
 
@@ -1912,11 +1945,11 @@
       <div class="settings-section">
         <span class="settings-label">Hướng dẫn sử dụng</span>
         <ul class="guide-list">
-          <li>Bấm <strong>Tài khoản</strong> ở góc phải trên để đăng nhập Microsoft (chỉ cần 1 lần).</li>
-          <li>Chọn <strong>Search</strong> (chỉ chạy lượt tìm kiếm) hoặc <strong>Full Task</strong> (Search + Daily Set/Earn/Visual Search/Quests), rồi bấm <strong>Start</strong>.</li>
+          <li>Bấm vào tên tài khoản ở góc phải trên để đăng nhập Microsoft (chỉ cần 1 lần).</li>
+          <li>Chọn <strong>Search</strong> (chỉ tìm kiếm) hoặc <strong>Full Task</strong> (tìm kiếm + làm nhiệm vụ Rewards), rồi bấm <strong>Start</strong>.</li>
           <li>Nên chạy <strong>Search Mobile</strong> riêng sau khi đã xong <strong>Full Task</strong>.</li>
-          <li>Mở tab <strong>Thống kê</strong> để xem xu theo ngày và bấm <strong>Đồng bộ xu</strong> khi muốn cập nhật ngay.</li>
-          <li>Mở <strong>Cài đặt &amp; Hẹn giờ</strong> (trong menu <strong>Tài khoản</strong> góc phải trên) để chỉnh tốc độ, hẹn giờ chạy hằng ngày, khởi động cùng Windows và từ khóa riêng.</li>
+          <li>Vào tab <strong>Thống kê</strong> để xem xu, đặt mục tiêu và bấm <strong>Đồng bộ xu</strong> để cập nhật ngay.</li>
+          <li>Vào <strong>Cài đặt &amp; Hẹn giờ</strong> (trong menu góc phải trên) để chỉnh tốc độ, chạy nền, hẹn giờ và từ khóa riêng.</li>
         </ul>
       </div>
 
@@ -1924,15 +1957,29 @@
       <div class="settings-section">
         <span class="settings-label">Lưu ý</span>
         <ul class="guide-list">
-          <li>Không mở thủ công một cửa sổ Edge khác dùng chung thư mục <code>browser_profile</code> khi app đang chạy.</li>
-          <li>Dữ liệu đăng nhập, lịch sử xu và cài đặt nằm cùng thư mục với file <code>.exe</code> (<code>browser_profile</code>, <code>points_history.json</code>, <code>settings.json</code>).</li>
-          <li>Nên đóng app bằng nút tắt cửa sổ thay vì End Task để lịch sử xu được đồng bộ đầy đủ.</li>
-          <li>Nếu Microsoft đổi giao diện Rewards, một số task có thể cần làm tay (app sẽ bỏ qua chứ không treo).</li>
+          <li>Lần đầu chạy <strong>Search Mobile</strong>, nếu cửa sổ Chrome hiện ra thì đăng nhập 1 lần là xong.</li>
+          <li>Nên tắt app bằng nút đóng cửa sổ (×) để dữ liệu được lưu đầy đủ.</li>
+          <li>Dữ liệu cá nhân được lưu ngay cạnh app, không gửi lên mạng.</li>
+          <li>Nếu Microsoft đổi giao diện, một vài nhiệm vụ có thể cần làm tay (app sẽ tự bỏ qua).</li>
         </ul>
       </div>
 
       <div class="modal-actions">
         <button class="modal-btn" id="guideCloseBtn" type="button">Đóng</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal-backdrop" id="goalModal" role="dialog" aria-modal="true" aria-labelledby="goalModalTitle">
+    <div class="modal-card">
+      <h2 class="modal-title" id="goalModalTitle">Mục tiêu xu</h2>
+      <div id="goalCustomPanel">
+        <label class="settings-label" for="goalCustomInput">Số xu mục tiêu</label>
+        <input class="goal-input" id="goalCustomInput" type="number" min="1" step="100" inputmode="numeric" placeholder="Ví dụ: 5250" />
+      </div>
+      <div class="modal-actions">
+        <button class="modal-btn" id="goalCancelBtn" type="button">Hủy</button>
+        <button class="modal-btn" id="goalSaveBtn" type="button">Lưu mục tiêu</button>
       </div>
     </div>
   </div>
@@ -1987,8 +2034,19 @@
     const statsView = document.getElementById('statsView');
     const statsTodayEarned = document.getElementById('statsTodayEarned');
     const statsTotalNow = document.getElementById('statsTotalNow');
-    const statsAvgEarned = document.getElementById('statsAvgEarned');
-    const statsDaysCount = document.getElementById('statsDaysCount');
+    const goalTileBtn = document.getElementById('goalTileBtn');
+    const statsGoalEta = document.getElementById('statsGoalEta');
+    const statsGoalSub = document.getElementById('statsGoalSub');
+    const goalModal = document.getElementById('goalModal');
+    const goalCustomInput = document.getElementById('goalCustomInput');
+    const goalCancelBtn = document.getElementById('goalCancelBtn');
+    const goalSaveBtn = document.getElementById('goalSaveBtn');
+    let goalCustom = 0;
+    let lastSeenVersion = '';
+    let currentAppVersion = '';
+    let checkedWhatsNew = false;
+    let latestHistory = [];
+    let latestPointsStr = '';
     const statsList = document.getElementById('statsList');
     const statsChart = document.getElementById('statsChart');
     const syncPointsBtn = document.getElementById('syncPointsBtn');
@@ -2312,6 +2370,7 @@
 
     let searchSpeed = 'normal';
     let notifyEnabled = true;
+    let backgroundMode = false;
     let scheduleEnabled = false;
     let scheduleTimeVal = '08:00';
     let scheduleModeVal = 'full';
@@ -2330,9 +2389,12 @@
         mobile_count: Number.isNaN(mobVal) ? 23 : Math.max(0, Math.min(200, mobVal)),
         speed: searchSpeed,
         notify: notifyEnabled,
+        background_mode: backgroundMode,
         schedule_enabled: scheduleEnabled,
         schedule_time: scheduleTimeVal || '08:00',
         schedule_mode: scheduleModeVal || 'full',
+        goal_custom: goalCustom,
+        last_seen_version: lastSeenVersion,
       };
     }
 
@@ -2363,6 +2425,7 @@
           mobile_count: mobileEnabled ? (Number.isNaN(mobVal) ? 23 : Math.max(0, mobVal)) : 0,
           speed: searchSpeed,
           notify: notifyEnabled,
+          background_mode: backgroundMode,
         }),
       });
       pollState();
@@ -2383,6 +2446,7 @@
     const scheduleToggle = document.getElementById('scheduleToggle');
     const autostartToggle = document.getElementById('autostartToggle');
     const notifyToggle = document.getElementById('notifyToggle');
+    const backgroundToggle = document.getElementById('backgroundToggle');
     const customKeywordsInput = document.getElementById('customKeywordsInput');
     const keywordsStatus = document.getElementById('keywordsStatus');
     const saveKeywordsBtn = document.getElementById('saveKeywordsBtn');
@@ -2691,6 +2755,7 @@
       if (scheduleToggle) scheduleToggle.checked = scheduleEnabled;
       if (scheduleNotchEl) scheduleNotchEl.classList.toggle('is-disabled', !scheduleEnabled);
       if (notifyToggle) notifyToggle.checked = notifyEnabled;
+      if (backgroundToggle) backgroundToggle.checked = backgroundMode;
       renderModeHint();
     }
 
@@ -2711,6 +2776,13 @@
       });
     }
 
+    if (backgroundToggle) {
+      backgroundToggle.addEventListener('change', () => {
+        backgroundMode = backgroundToggle.checked;
+        saveSettings();
+      });
+    }
+
     (async function hydrateSettings() {
       try {
         const res = await fetch('/api/settings');
@@ -2723,15 +2795,19 @@
           if (typeof cfg.mobile_count === 'number') mobileCount.value = String(cfg.mobile_count);
           if (typeof cfg.speed === 'string') searchSpeed = cfg.speed;
           if (typeof cfg.notify === 'boolean') notifyEnabled = cfg.notify;
+          if (typeof cfg.background_mode === 'boolean') backgroundMode = cfg.background_mode;
           if (typeof cfg.schedule_enabled === 'boolean') scheduleEnabled = cfg.schedule_enabled;
           if (typeof cfg.schedule_time === 'string' && cfg.schedule_time) scheduleTimeVal = cfg.schedule_time;
           if (cfg.schedule_mode === 'full' || cfg.schedule_mode === 'search') scheduleModeVal = cfg.schedule_mode;
+          if (typeof cfg.goal_custom === 'number' && cfg.goal_custom >= 0) goalCustom = Math.floor(cfg.goal_custom);
+          if (typeof cfg.last_seen_version === 'string') lastSeenVersion = cfg.last_seen_version;
           if (cfg.last_mode === 'full' || cfg.last_mode === 'search') selectMode(cfg.last_mode);
         }
       } catch {}
       settingsHydrated = true;
       renderToggles();
       renderSettingsControls();
+      renderGoalTile();
     })();
 
     const autostartSub = document.getElementById('autostartSub');
@@ -2891,11 +2967,36 @@
       requestAnimationFrame(() => guideCloseBtn.focus({ preventScroll: true }));
     }
 
+    const guideUpdatedBanner = document.getElementById('guideUpdatedBanner');
+
+    function maybeShowUpdatedModal(version, hasExistingData) {
+      if (checkedWhatsNew || !settingsHydrated || !version || !guideModal) return;
+      checkedWhatsNew = true;
+      if (lastSeenVersion === version) return;
+      if (!lastSeenVersion && !hasExistingData) {
+        lastSeenVersion = version;
+        saveSettings();
+        return;
+      }
+      if (guideUpdatedBanner) {
+        guideUpdatedBanner.textContent = lastSeenVersion
+          ? `Đã cập nhật từ v${lastSeenVersion} lên v${version}`
+          : `Đã cập nhật lên v${version}`;
+        guideUpdatedBanner.hidden = false;
+      }
+      openGuideModal();
+    }
+
     function closeGuideModal() {
       guideModal.classList.remove('open');
       html.classList.remove('has-modal-open');
       appCard.inert = false;
       footerBar.inert = false;
+      if (currentAppVersion && lastSeenVersion !== currentAppVersion) {
+        lastSeenVersion = currentAppVersion;
+        if (guideUpdatedBanner) guideUpdatedBanner.hidden = true;
+        saveSettings();
+      }
       focusUserMenuTrigger();
     }
 
@@ -2998,6 +3099,7 @@
         const res = await fetch('/api/state');
         if (!res.ok) return;
         const data = await res.json();
+        currentAppVersion = data.version || '';
         versionTag.textContent = 'v' + data.version;
         const prevHasAccount = hasAccount;
         if (data.account_name) {
@@ -3044,6 +3146,7 @@
         }
 
         renderHistory(data.history || [], data.points || '');
+        maybeShowUpdatedModal(currentAppVersion, Boolean(hasAccount || (data.history && data.history.length > 0)));
         if (!data.running) {
           isSyncingPoints = false;
         }
@@ -3069,21 +3172,105 @@
       return parts.length === 3 ? `${parts[2]}/${parts[1]}/${parts[0]}` : iso;
     }
 
+    function parsePointsNum(raw) {
+      const digits = String(raw || '').replace(/[^\d]/g, '');
+      return digits ? parseInt(digits, 10) : 0;
+    }
+
+    function renderGoalTile() {
+      if (!statsGoalEta || !statsGoalSub) return;
+      const target = goalCustom;
+      if (!target || target <= 0) {
+        statsGoalEta.textContent = 'Chưa đặt';
+        statsGoalSub.textContent = 'Bấm để đặt mục tiêu';
+        return;
+      }
+      const cur = parsePointsNum(latestPointsStr);
+      if (cur >= target) {
+        statsGoalEta.textContent = 'Đã đạt!';
+        statsGoalSub.textContent = `${cur.toLocaleString('vi-VN')} / ${target.toLocaleString('vi-VN')} xu`;
+        return;
+      }
+      const remaining = target - cur;
+      const totalEarned = latestHistory.reduce((acc, item) => acc + (item.earned || 0), 0);
+      const avg = latestHistory.length > 0 ? totalEarned / latestHistory.length : 0;
+      if (avg <= 0) {
+        statsGoalEta.textContent = '-- ngày';
+        statsGoalSub.textContent = `Thiếu ${remaining.toLocaleString('vi-VN')} / ${target.toLocaleString('vi-VN')} xu`;
+        return;
+      }
+      const days = Math.ceil(remaining / avg);
+      statsGoalEta.textContent = `Còn ${days} ngày`;
+      statsGoalSub.textContent = `Thiếu ${remaining.toLocaleString('vi-VN')} / ${target.toLocaleString('vi-VN')} xu`;
+    }
+
+    function openGoalModal() {
+      if (!goalModal) return;
+      appCard.inert = true;
+      footerBar.inert = true;
+      html.classList.add('has-modal-open');
+      goalCustomInput.value = goalCustom > 0 ? String(goalCustom) : '';
+      goalModal.classList.add('open');
+      requestAnimationFrame(() => goalCustomInput.focus({ preventScroll: true }));
+    }
+
+    function closeGoalModal() {
+      if (!goalModal) return;
+      goalModal.classList.remove('open');
+      html.classList.remove('has-modal-open');
+      appCard.inert = false;
+      footerBar.inert = false;
+      if (goalTileBtn) goalTileBtn.focus({ preventScroll: true });
+    }
+
+    if (goalTileBtn) goalTileBtn.addEventListener('click', openGoalModal);
+    if (goalCancelBtn) goalCancelBtn.addEventListener('click', closeGoalModal);
+    if (goalCustomInput && goalSaveBtn) {
+      goalCustomInput.addEventListener('keydown', (e) => {
+        if (e.key === 'Enter') {
+          e.preventDefault();
+          goalSaveBtn.click();
+        }
+      });
+    }
+    if (goalSaveBtn) {
+      goalSaveBtn.addEventListener('click', () => {
+        const parsed = parseInt(goalCustomInput.value, 10);
+        if (!parsed || parsed <= 0) {
+          goalCustomInput.focus();
+          return;
+        }
+        goalCustom = parsed;
+        renderGoalTile();
+        saveSettings();
+        closeGoalModal();
+      });
+    }
+    if (goalModal) {
+      goalModal.addEventListener('click', (e) => {
+        if (e.target === goalModal) closeGoalModal();
+      });
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape' && goalModal.classList.contains('open')) {
+          closeGoalModal();
+        }
+      });
+    }
+
     function renderHistory(history, currentPoints) {
       if (!statsList) return;
-      const key = `${currentPoints}|${JSON.stringify(history)}`;
+      const key = `${currentPoints}|${goalCustom}|${JSON.stringify(history)}`;
       if (key === lastHistoryKey) return;
       lastHistoryKey = key;
+      latestHistory = history;
+      latestPointsStr = currentPoints;
       const now = new Date();
       const todayIso = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-${String(now.getDate()).padStart(2, '0')}`;
       const todayEntry = history.find(h => h.date === todayIso);
       statsTodayEarned.textContent = `+${todayEntry ? todayEntry.earned : 0} xu`;
       statsTotalNow.textContent = currentPoints ? `Tổng: ${currentPoints} xu` : 'Tổng: -- xu';
 
-      const totalEarned = history.reduce((acc, item) => acc + (item.earned || 0), 0);
-      const avgEarned = history.length > 0 ? Math.round(totalEarned / history.length) : 0;
-      statsAvgEarned.textContent = `${avgEarned} xu`;
-      statsDaysCount.textContent = `${history.length} ngày đã lưu`;
+      renderGoalTile();
 
       if (statsChart && window.renderArcStatsChart) window.renderArcStatsChart(statsChart, history);
 

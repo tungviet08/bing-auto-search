@@ -43,6 +43,7 @@ const ARC_CHART_JS: &str = include_str!("../ui/arc/arc-chart.js");
 const ARC_CHART_CSS: &str = include_str!("../ui/arc/arc-chart.css");
 const FAVICON_PNG: &[u8] = include_bytes!("../assets/favicon.png");
 const BING_URL: &str = "https://www.bing.com";
+const BING_SIGNIN_URL: &str = "https://www.bing.com/fd/auth/signin?action=interactive&provider=windows_live_id&return_url=https%3a%2f%2fwww.bing.com%2f";
 
 #[derive(Clone, Serialize)]
 struct LogEntry {
@@ -82,10 +83,13 @@ struct AppSettings {
     mobile_count: usize,
     speed: String,
     notify: bool,
+    background_mode: bool,
     schedule_enabled: bool,
     schedule_time: String,
     schedule_mode: String,
     schedule_last_date: String,
+    goal_custom: u64,
+    last_seen_version: String,
 }
 
 impl Default for AppSettings {
@@ -99,10 +103,13 @@ impl Default for AppSettings {
             mobile_count: 23,
             speed: "normal".to_string(),
             notify: true,
+            background_mode: false,
             schedule_enabled: false,
             schedule_time: "08:00".to_string(),
             schedule_mode: "full".to_string(),
             schedule_last_date: String::new(),
+            goal_custom: 0,
+            last_seen_version: String::new(),
         }
     }
 }
@@ -150,6 +157,7 @@ struct SharedState {
 struct AppContext {
     app_dir: PathBuf,
     profile_dir: PathBuf,
+    mobile_profile_dir: PathBuf,
     keywords_file: PathBuf,
     history_file: PathBuf,
     settings_file: PathBuf,
@@ -162,6 +170,7 @@ struct AppContext {
 impl AppContext {
     fn new(app_dir: PathBuf) -> Arc<Self> {
         let profile_dir = app_dir.join("browser_profile");
+        let mobile_profile_dir = app_dir.join("mobile_profile");
         let keywords_file = app_dir.join("keywords.txt");
         let history_file = app_dir.join("points_history.json");
         let settings_file = app_dir.join("settings.json");
@@ -177,6 +186,7 @@ impl AppContext {
         Arc::new(Self {
             app_dir,
             profile_dir,
+            mobile_profile_dir,
             keywords_file,
             history_file,
             settings_file,
@@ -319,6 +329,7 @@ struct StartPayload {
     mobile_count: Option<usize>,
     speed: Option<String>,
     notify: Option<bool>,
+    background_mode: Option<bool>,
 }
 
 #[derive(Deserialize)]
@@ -432,12 +443,25 @@ fn perform_bing_search(client: &mut CdpClient, query: &str, stop: &AtomicBool) -
     client.press_enter()?;
 
     let deadline = Instant::now() + Duration::from_secs(12);
+    let fallback_at = Instant::now() + Duration::from_millis(2200);
+    let mut fallback_tried = false;
     while Instant::now() < deadline {
         if stop.load(Ordering::Relaxed) {
             return Ok(());
         }
         if client.current_url() != before_url {
             break;
+        }
+        if !fallback_tried && Instant::now() >= fallback_at {
+            fallback_tried = true;
+            if !client
+                .click_selector("#sb_form_go, button[type='submit'], #sb_search")
+                .unwrap_or(false)
+            {
+                let _ = client.eval(
+                    "(() => { const f = document.querySelector('#sb_form, form[action*=\"/search\"]'); if (f) { if (f.requestSubmit) f.requestSubmit(); else f.submit(); } })()",
+                );
+            }
         }
         thread::sleep(Duration::from_millis(200));
     }
@@ -447,9 +471,23 @@ fn perform_bing_search(client: &mut CdpClient, query: &str, stop: &AtomicBool) -
     Ok(())
 }
 
+fn harvest_pc_cookies(ctx: &Arc<AppContext>) -> Vec<serde_json::Value> {
+    if !ctx.profile_dir.exists() {
+        return Vec::new();
+    }
+    let Ok(session) = BrowserSession::launch(&ctx.profile_dir, false, true) else {
+        return Vec::new();
+    };
+    let Ok((_id, mut client)) = session.connect_first_page() else {
+        return Vec::new();
+    };
+    client.export_microsoft_cookies()
+}
+
 fn run_search_phase(
     ctx: &Arc<AppContext>,
     mobile: bool,
+    background: bool,
     count: usize,
     custom_keywords: &[String],
     trending_keywords: &[String],
@@ -462,13 +500,71 @@ fn run_search_phase(
     ctx.set_status(Some(format!("Đang search {label} (0/{count})...")), None, None);
     ctx.log(format!("Bắt đầu Search {label} ({count} lượt)"));
 
-    let session = BrowserSession::launch(&ctx.profile_dir, mobile)?;
+    let target_profile = if mobile && cdp::find_chrome_exe().is_some() {
+        &ctx.mobile_profile_dir
+    } else {
+        &ctx.profile_dir
+    };
+
+    let mut session = BrowserSession::launch(target_profile, mobile, background)?;
     let (_id, mut client) = session.connect_first_page()?;
     if mobile {
-        client.apply_mobile_emulation()?;
+        client.apply_mobile_emulation(session.is_chrome)?;
+        if session.is_chrome && !client.has_bing_auth_cookie() {
+            ctx.log("Đang đồng bộ đăng nhập Microsoft sang Bing Mobile...");
+            let cookies = harvest_pc_cookies(ctx);
+            if !cookies.is_empty() {
+                client.import_cookies(&cookies);
+            }
+            let _ = client.navigate(BING_SIGNIN_URL);
+            thread::sleep(Duration::from_secs(3));
+
+            if is_login_page(&client.current_url()) || !client.has_bing_auth_cookie() {
+                if background {
+                    drop(client);
+                    drop(session);
+                    session = BrowserSession::launch(target_profile, true, false)?;
+                    let (_id2, mut c2) = session.connect_first_page()?;
+                    c2.apply_mobile_emulation(session.is_chrome)?;
+                    if !cookies.is_empty() {
+                        c2.import_cookies(&cookies);
+                    }
+                    let _ = c2.navigate(BING_SIGNIN_URL);
+                    client = c2;
+                }
+                ctx.set_status(Some("Chờ đăng nhập Bing Mobile (1 lần)...".to_string()), None, None);
+                ctx.log("Hãy đăng nhập Microsoft trên cửa sổ Chrome vừa mở (chỉ cần 1 lần để gắn phiên Bing)...");
+                while session.is_alive() && !ctx.stop_flag.load(Ordering::Relaxed) {
+                    let u = client.current_url();
+                    if !is_login_page(&u) && u.to_lowercase().contains("bing.com") && client.has_bing_auth_cookie() {
+                        thread::sleep(Duration::from_millis(1500));
+                        break;
+                    }
+                    thread::sleep(Duration::from_millis(500));
+                }
+                if ctx.stop_flag.load(Ordering::Relaxed) {
+                    return Ok(());
+                }
+                if !session.is_alive() || !client.has_bing_auth_cookie() {
+                    return Err("Đã đóng trình duyệt trước khi đăng nhập Bing Mobile xong.".to_string());
+                }
+            }
+        }
     }
     client.navigate(BING_URL)?;
     thread::sleep(Duration::from_millis(1500));
+    if mobile {
+        let is_mobile_ctx = client
+            .eval("navigator.maxTouchPoints > 0 && /Android|Mobile/i.test(navigator.userAgent)")
+            .ok()
+            .and_then(|v| v.as_bool())
+            .unwrap_or(false);
+        if !is_mobile_ctx {
+            let _ = client.apply_mobile_emulation(session.is_chrome);
+            let _ = client.navigate(BING_URL);
+            thread::sleep(Duration::from_millis(1500));
+        }
+    }
     let _ = client.click_selector("#bnp_btn_accept");
 
     let mut rng = rand::thread_rng();
@@ -524,6 +620,7 @@ fn run_worker(
     mobile_count: usize,
     speed: String,
     notify: bool,
+    background: bool,
 ) {
     let wait_range_ms = speed_wait_range(&speed);
     ctx.stop_flag.store(false, Ordering::Relaxed);
@@ -563,6 +660,7 @@ fn run_worker(
             run_search_phase(
                 &ctx,
                 false,
+                background,
                 pc_count,
                 &custom_keywords,
                 &trending_keywords,
@@ -571,21 +669,13 @@ fn run_worker(
                 total_steps,
                 wait_range_ms,
             )?;
-            if mobile_count > 0 && !ctx.stop_flag.load(Ordering::Relaxed) {
-                if let Ok((pts, today_pts)) = sync_earn_points(&ctx) {
-                    if let Some(t) = today_pts {
-                        ctx.log(format!("Cập nhật xu sau Search PC: {pts} pts (Hôm nay +{t} xu)"));
-                    } else {
-                        ctx.log(format!("Cập nhật xu sau Search PC: {pts} pts"));
-                    }
-                }
-            }
         }
 
         if (mode == "search" || mode == "full") && mobile_count > 0 && !ctx.stop_flag.load(Ordering::Relaxed) {
             run_search_phase(
                 &ctx,
                 true,
+                background,
                 mobile_count,
                 &custom_keywords,
                 &trending_keywords,
@@ -600,7 +690,7 @@ fn run_worker(
             ctx.set_eta(None);
             ctx.set_status(Some("Đang kiểm tra nhiệm vụ Rewards...".to_string()), None, None);
             ctx.log("Mở Microsoft Rewards để kiểm tra Daily Set / Earn / Quests...");
-            let session = BrowserSession::launch(&ctx.profile_dir, false)?;
+            let session = BrowserSession::launch(&ctx.profile_dir, false, background)?;
             let (main_id, mut client) = session.connect_first_page()?;
             let (done_count, name) = run_rewards_tasks(&session, &main_id, &mut client, &ctx.stop_flag, &|m| {
                 ctx.log(m);
@@ -662,8 +752,8 @@ fn run_login_worker(ctx: Arc<AppContext>) {
     ctx.set_status(Some("Đang mở trình duyệt đăng nhập...".to_string()), Some(0.0), Some(true));
     ctx.log("Mở Edge để kiểm tra / đăng nhập tài khoản Microsoft...");
 
-    let res: Result<(), String> = (|| {
-        let mut session = BrowserSession::launch(&ctx.profile_dir, false)?;
+    let res: Result<bool, String> = (|| {
+        let mut session = BrowserSession::launch(&ctx.profile_dir, false, false)?;
         let (_id, mut client) = session.connect_first_page()?;
         client.navigate(REWARDS_DASHBOARD_URL)?;
         thread::sleep(Duration::from_secs(2));
@@ -679,8 +769,10 @@ fn run_login_worker(ctx: Arc<AppContext>) {
             if let Some(pts) = extract_points_from_rewards(&mut client) {
                 ctx.set_points(&pts);
             }
+            return Ok(true);
         } else {
             ctx.set_status(Some("Chờ bạn đăng nhập Microsoft...".to_string()), None, None);
+            let mut logged_in = false;
             while session.is_alive() && !ctx.stop_flag.load(Ordering::Relaxed) {
                 let url = client.current_url();
                 if !is_login_page(&url) && url.to_lowercase().contains("rewards.bing.com") {
@@ -695,24 +787,33 @@ fn run_login_worker(ctx: Arc<AppContext>) {
                     if let Some(pts) = extract_points_from_rewards(&mut client) {
                         ctx.set_points(&pts);
                     }
+                    logged_in = true;
                     break;
                 }
                 thread::sleep(Duration::from_millis(500));
             }
+            return Ok(logged_in);
         }
-        Ok(())
     })();
 
-    if let Err(err) = res {
-        ctx.set_status(Some("Lỗi đăng nhập".to_string()), None, Some(false));
-        ctx.log(format!("Lỗi: {err}"));
-    } else {
-        ctx.set_status(Some("Đã lưu tài khoản".to_string()), Some(100.0), Some(false));
+    match res {
+        Err(err) => {
+            ctx.set_status(Some("Lỗi đăng nhập".to_string()), None, Some(false));
+            ctx.log(format!("Lỗi: {err}"));
+        }
+        Ok(false) => {
+            ctx.set_status(Some("Chưa đăng nhập".to_string()), Some(0.0), Some(false));
+            ctx.log("Đã đóng trình duyệt trước khi đăng nhập xong.");
+        }
+        Ok(true) => {
+            ctx.set_status(Some("Đã lưu tài khoản".to_string()), Some(100.0), Some(false));
+        }
     }
 }
 
 fn sync_earn_points(ctx: &Arc<AppContext>) -> Result<(String, Option<u64>), String> {
-    let session = BrowserSession::launch(&ctx.profile_dir, false)?;
+    let background = ctx.get_settings().background_mode;
+    let session = BrowserSession::launch(&ctx.profile_dir, false, background)?;
     let (_id, mut client) = session.connect_first_page()?;
     let _ = client.navigate(REWARDS_EARN_URL);
     thread::sleep(Duration::from_secs(3));
@@ -859,6 +960,7 @@ fn main() {
                     mob,
                     settings.speed,
                     settings.notify,
+                    settings.background_mode,
                 );
             }
         });
@@ -920,15 +1022,19 @@ fn main() {
                         mobile_count: Some(23),
                         speed: Some("normal".to_string()),
                         notify: Some(true),
+                        background_mode: None,
                     });
                     let mode = payload.mode.unwrap_or_else(|| "search".to_string());
                     let pc = payload.pc_count.unwrap_or(33);
                     let mob = payload.mobile_count.unwrap_or(23);
                     let speed = payload.speed.unwrap_or_else(|| "normal".to_string());
                     let notify = payload.notify.unwrap_or(true);
+                    let background = payload
+                        .background_mode
+                        .unwrap_or_else(|| ctx_srv.get_settings().background_mode);
 
                     let ctx_w = Arc::clone(&ctx_srv);
-                    thread::spawn(move || run_worker(ctx_w, mode, pc, mob, speed, notify));
+                    thread::spawn(move || run_worker(ctx_w, mode, pc, mob, speed, notify, background));
                     let _ = req.respond(json_response(json!({"ok": true}), 200));
                 }
                 (&Method::Get, "/api/settings") => {
@@ -1110,6 +1216,7 @@ fn schedule_self_uninstall(app_dir: &Path, exe: &Path) {
          Remove-Item -LiteralPath '{exe}' -Force -ErrorAction SilentlyContinue; \
          Remove-Item -LiteralPath '{dir}\\BingAutoSearch.exe.old' -Force -ErrorAction SilentlyContinue; \
          Remove-Item -LiteralPath '{dir}\\browser_profile' -Recurse -Force -ErrorAction SilentlyContinue; \
+         Remove-Item -LiteralPath '{dir}\\mobile_profile' -Recurse -Force -ErrorAction SilentlyContinue; \
          Remove-Item -LiteralPath '{dir}\\.ui_profile' -Recurse -Force -ErrorAction SilentlyContinue; \
          Remove-Item -LiteralPath '{dir}\\keywords.txt' -Force -ErrorAction SilentlyContinue; \
          Remove-Item -LiteralPath '{dir}\\used_keywords.txt' -Force -ErrorAction SilentlyContinue; \

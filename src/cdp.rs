@@ -10,7 +10,19 @@ use std::time::{Duration, Instant};
 use tungstenite::stream::MaybeTlsStream;
 use tungstenite::{connect, Message, WebSocket};
 
-const MOBILE_USER_AGENT: &str = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Mobile Safari/537.36 EdgA/131.0.2903.86";
+const MOBILE_CHROME_UA: &str = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36";
+const MOBILE_EDGE_UA: &str = "Mozilla/5.0 (Linux; Android 14; Pixel 8) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/135.0.0.0 Mobile Safari/537.36 EdgA/135.0.3179.98";
+
+pub fn find_chrome_exe() -> Option<String> {
+    let mut candidates = vec![
+        r"C:\Program Files\Google\Chrome\Application\chrome.exe".to_string(),
+        r"C:\Program Files (x86)\Google\Chrome\Application\chrome.exe".to_string(),
+    ];
+    if let Ok(local) = std::env::var("LOCALAPPDATA") {
+        candidates.push(format!(r"{local}\Google\Chrome\Application\chrome.exe"));
+    }
+    candidates.into_iter().find(|p| Path::new(p).exists())
+}
 
 pub fn find_browser_exe() -> Option<String> {
     let candidates = [
@@ -128,7 +140,7 @@ impl CdpClient {
             .unwrap_or_default()
     }
 
-    pub fn apply_mobile_emulation(&mut self) -> Result<(), String> {
+    pub fn apply_mobile_emulation(&mut self, is_chrome: bool) -> Result<(), String> {
         self.call(
             "Emulation.setDeviceMetricsOverride",
             json!({
@@ -142,33 +154,141 @@ impl CdpClient {
             "Emulation.setTouchEmulationEnabled",
             json!({ "enabled": true, "maxTouchPoints": 5 }),
         );
-        self.call(
-            "Emulation.setUserAgentOverride",
-            json!({
-                "userAgent": MOBILE_USER_AGENT,
-                "platform": "Linux armv8l",
-                "userAgentMetadata": {
-                    "brands": [
-                        {"brand": "Not_A Brand", "version": "8"},
-                        {"brand": "Chromium", "version": "131"},
-                        {"brand": "Microsoft Edge", "version": "131"}
-                    ],
-                    "fullVersionList": [
-                        {"brand": "Not_A Brand", "version": "8.0.0.0"},
-                        {"brand": "Chromium", "version": "131.0.6778.108"},
-                        {"brand": "Microsoft Edge", "version": "131.0.2903.86"}
-                    ],
-                    "platform": "Android",
-                    "platformVersion": "14.0.0",
-                    "architecture": "",
-                    "model": "Pixel 8",
-                    "mobile": true,
-                    "bitness": "",
-                    "wow64": false
-                }
-            }),
-        )?;
+        let ua = if is_chrome { MOBILE_CHROME_UA } else { MOBILE_EDGE_UA };
+        let (brands, full_list) = if is_chrome {
+            (
+                json!([
+                    {"brand": "Google Chrome", "version": "135"},
+                    {"brand": "Chromium", "version": "135"},
+                    {"brand": "Not-A.Brand", "version": "8"}
+                ]),
+                json!([
+                    {"brand": "Google Chrome", "version": "135.0.7049.111"},
+                    {"brand": "Chromium", "version": "135.0.7049.111"},
+                    {"brand": "Not-A.Brand", "version": "8.0.0.0"}
+                ]),
+            )
+        } else {
+            (
+                json!([
+                    {"brand": "Not_A Brand", "version": "8"},
+                    {"brand": "Chromium", "version": "135"},
+                    {"brand": "Microsoft Edge", "version": "135"}
+                ]),
+                json!([
+                    {"brand": "Not_A Brand", "version": "8.0.0.0"},
+                    {"brand": "Chromium", "version": "135.0.7049.111"},
+                    {"brand": "Microsoft Edge", "version": "135.0.3179.98"}
+                ]),
+            )
+        };
+        let ua_params = json!({
+            "userAgent": ua,
+            "platform": "Linux armv8l",
+            "userAgentMetadata": {
+                "brands": brands,
+                "fullVersionList": full_list,
+                "platform": "Android",
+                "platformVersion": "14.0.0",
+                "architecture": "",
+                "model": "Pixel 8",
+                "mobile": true,
+                "bitness": "",
+                "wow64": false
+            }
+        });
+        let _ = self.call("Network.enable", json!({}));
+        let _ = self.call("Network.setUserAgentOverride", ua_params.clone());
+        self.call("Emulation.setUserAgentOverride", ua_params)?;
         Ok(())
+    }
+
+    pub fn export_microsoft_cookies(&mut self) -> Vec<Value> {
+        let Ok(res) = self.call("Storage.getCookies", json!({})) else {
+            return Vec::new();
+        };
+        let Some(arr) = res.get("cookies").and_then(|v| v.as_array()) else {
+            return Vec::new();
+        };
+        let mut out = Vec::new();
+        for c in arr {
+            let domain = c.get("domain").and_then(|v| v.as_str()).unwrap_or("");
+            let dl = domain.to_lowercase();
+            if !(dl.ends_with("bing.com")
+                || dl.ends_with("live.com")
+                || dl.ends_with("microsoft.com")
+                || dl.ends_with("msn.com"))
+            {
+                continue;
+            }
+            let (Some(name), Some(value)) = (
+                c.get("name").and_then(|v| v.as_str()),
+                c.get("value").and_then(|v| v.as_str()),
+            ) else {
+                continue;
+            };
+            let mut param = if name.starts_with("__Host-") {
+                let host = domain.trim_start_matches('.');
+                json!({
+                    "name": name,
+                    "value": value,
+                    "url": format!("https://{host}/"),
+                    "path": "/",
+                    "secure": true,
+                    "httpOnly": c.get("httpOnly").and_then(|v| v.as_bool()).unwrap_or(true),
+                })
+            } else {
+                json!({
+                    "name": name,
+                    "value": value,
+                    "domain": domain,
+                    "path": c.get("path").and_then(|v| v.as_str()).unwrap_or("/"),
+                    "secure": c.get("secure").and_then(|v| v.as_bool()).unwrap_or(true),
+                    "httpOnly": c.get("httpOnly").and_then(|v| v.as_bool()).unwrap_or(false),
+                })
+            };
+            if let Some(exp) = c.get("expires").and_then(|v| v.as_f64()).filter(|&e| e > 0.0) {
+                param["expires"] = json!(exp);
+            }
+            if let Some(ss) = c
+                .get("sameSite")
+                .and_then(|v| v.as_str())
+                .filter(|s| matches!(*s, "Strict" | "Lax" | "None"))
+            {
+                param["sameSite"] = json!(ss);
+            }
+            out.push(param);
+        }
+        out
+    }
+
+    pub fn import_cookies(&mut self, cookies: &[Value]) {
+        for cookie in cookies {
+            let _ = self.call("Storage.setCookies", json!({ "cookies": [cookie] }));
+        }
+    }
+
+    pub fn has_bing_auth_cookie(&mut self) -> bool {
+        let Ok(res) = self.call("Storage.getCookies", json!({})) else {
+            return false;
+        };
+        res.get("cookies")
+            .and_then(|v| v.as_array())
+            .map(|arr| {
+                arr.iter().any(|c| {
+                    c.get("name").and_then(|v| v.as_str()) == Some("_U")
+                        && c.get("domain")
+                            .and_then(|v| v.as_str())
+                            .map(|d| d.to_lowercase().ends_with("bing.com"))
+                            .unwrap_or(false)
+                        && !c
+                            .get("value")
+                            .and_then(|v| v.as_str())
+                            .unwrap_or("")
+                            .is_empty()
+                })
+            })
+            .unwrap_or(false)
     }
 
     pub fn click_selector(&mut self, selector: &str) -> Result<bool, String> {
@@ -178,12 +298,22 @@ impl CdpClient {
                 const el = document.querySelector({sel_json});
                 if (!el) return null;
                 el.scrollIntoView({{ block: 'center' }});
+                if (typeof el.focus === 'function') el.focus();
                 const r = el.getBoundingClientRect();
-                if (r.width === 0 || r.height === 0) return null;
+                if (r.width === 0 || r.height === 0) {{
+                    if (typeof el.click === 'function') {{
+                        el.click();
+                        return {{ direct: true }};
+                    }}
+                    return null;
+                }}
                 return {{ x: r.left + r.width / 2, y: r.top + r.height / 2 }};
             }})()"#
         );
         let pos = self.eval(&js)?;
+        if pos.get("direct").and_then(|v| v.as_bool()) == Some(true) {
+            return Ok(true);
+        }
         let (Some(x), Some(y)) = (
             pos.get("x").and_then(|v| v.as_f64()),
             pos.get("y").and_then(|v| v.as_f64()),
@@ -203,8 +333,20 @@ impl CdpClient {
     }
 
     pub fn clear_and_type(&mut self, text: &str, stop: &AtomicBool) -> Result<(), String> {
-        // Select all & Backspace via JS/keyboard safely
-        let _ = self.eval("if (document.activeElement && 'value' in document.activeElement) { document.activeElement.value = ''; }");
+        // Ensure search input is focused & cleared even when window is minimized/backgrounded
+        let _ = self.eval(
+            r##"(() => {
+                let el = document.activeElement;
+                if (!el || !('value' in el)) {
+                    el = document.querySelector("#sb_form_q, textarea[name='q'], input[name='q']");
+                    if (el && typeof el.focus === 'function') el.focus();
+                }
+                if (el && 'value' in el) {
+                    el.value = '';
+                    el.dispatchEvent(new Event('input', { bubbles: true }));
+                }
+            })()"##,
+        );
         let mut rng = rand::thread_rng();
         for ch in text.chars() {
             if stop.load(Ordering::Relaxed) {
@@ -266,13 +408,31 @@ impl CdpClient {
 
 pub struct BrowserSession {
     pub port: u16,
+    pub is_chrome: bool,
     profile_dir: std::path::PathBuf,
     child: Child,
 }
 
 impl BrowserSession {
-    pub fn launch(profile_dir: &Path, mobile: bool) -> Result<Self, String> {
-        let exe = find_browser_exe().ok_or("Không tìm thấy Microsoft Edge hoặc Chrome trên máy.")?;
+    pub fn launch(profile_dir: &Path, mobile: bool, background: bool) -> Result<Self, String> {
+        // Prefer Google Chrome for Mobile Search because Microsoft Edge Desktop unconditionally
+        // injects `x-client-data: {"9":"desktop"}` at the C++ URLLoader layer on *.bing.com,
+        // causing Microsoft Rewards to ignore mobile searches.
+        let (exe, is_chrome) = if mobile {
+            if let Some(ch) = find_chrome_exe() {
+                (ch, true)
+            } else {
+                (
+                    find_browser_exe().ok_or("Không tìm thấy Microsoft Edge hoặc Chrome trên máy.")?,
+                    false,
+                )
+            }
+        } else {
+            (
+                find_browser_exe().ok_or("Không tìm thấy Microsoft Edge hoặc Chrome trên máy.")?,
+                false,
+            )
+        };
         let port = free_port()?;
         let _ = std::fs::create_dir_all(profile_dir);
 
@@ -281,11 +441,22 @@ impl BrowserSession {
             .arg(format!("--user-data-dir={}", profile_dir.display()))
             .arg("--disk-cache-size=1048576")
             .arg("--no-first-run")
+            .arg("--no-default-browser-check")
             .arg("--disable-sync")
-            .arg("--disable-features=Translate");
+            .arg("--disable-background-timer-throttling")
+            .arg("--disable-backgrounding-occluded-windows")
+            .arg("--disable-renderer-backgrounding")
+            .arg("--disable-features=Translate,CalculateNativeWinOcclusion");
 
+        if background {
+            cmd.arg("--window-position=-2400,-2400");
+        }
         if mobile {
-            cmd.arg("--window-size=430,932");
+            let ua = if is_chrome { MOBILE_CHROME_UA } else { MOBILE_EDGE_UA };
+            cmd.arg("--window-size=430,932")
+                .arg(format!("--user-agent={ua}"));
+        } else if background {
+            cmd.arg("--window-size=1280,860");
         } else {
             cmd.arg("--start-maximized");
         }
@@ -294,6 +465,7 @@ impl BrowserSession {
         let child = cmd.spawn().map_err(|e| format!("Không mở được trình duyệt: {e}"))?;
         Ok(Self {
             port,
+            is_chrome,
             profile_dir: profile_dir.to_path_buf(),
             child,
         })
